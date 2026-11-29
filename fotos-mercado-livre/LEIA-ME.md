@@ -1,72 +1,59 @@
 # Fotos para o Mercado Livre
 
-Uma pasta por anúncio, na mesma ordem do arquivo `anuncios-mercado-livre.md`.
-Dentro de cada uma, os arquivos estão numerados na ordem em que devem ser
-enviadas ao ML — a 01 é a capa.
+32 pastas, uma por anúncio, na mesma ordem do catálogo. Dentro de cada uma,
+duas fotos numeradas na ordem de envio ao ML:
 
-## O que foi feito nas fotos
+- **01** — a capa. Mostra a peça inteira, com o nome e a medida.
+- **02** — a ficha. A página completa do catálogo, com o peso e a marca do
+  ateliê.
 
-As do site são .webp em 788x1400. O ML não aceita .webp e exibe tudo em
-quadrado. Então cada foto foi:
+Todas em JPEG 1200×1200, que é o tamanho em que o ML liga o zoom. Abaixo
+disso a foto aparece, mas o comprador não consegue ampliar.
 
-- convertida para JPEG (qualidade 92, sem perda visível);
-- centralizada num quadrado de 1200x1200, com o fundo preenchido em preto.
+## Por que são duas
 
-O preto foi escolhido porque as fotos já foram tiradas sobre fundo preto. Com
-fundo branco apareciam duas tarjas claras ao lado da peça; em preto a emenda
-some e a foto parece ter sido tirada já em quadrado.
+O Mercado Livre **não permite logo, marca d'água, moldura ou texto
+promocional na foto de capa**. Anúncio com isso vai para revisão ou é
+pausado. Nas fotos seguintes é permitido.
 
-1200x1200 é o tamanho em que o ML liga o zoom. Abaixo disso a foto aparece,
-mas o comprador não consegue ampliar.
+O selo do Ateliê fica no rodapé de cada página do catálogo. A capa (01) é a
+mesma página sem esse rodapé; a ficha (02) é a página completa, onde o selo
+é permitido e o peso ajuda o comprador.
 
-## ATENÇÃO: arquivos com "COM-MARCA" no nome
+**Envie sempre a 01 primeiro.** Se inverter, o anúncio cai em revisão.
 
-O Mercado Livre não permite logo, marca d'água, moldura ou texto promocional
-na FOTO DE CAPA. Anúncio com isso vai para revisão ou é pausado. Nas fotos
-seguintes é tolerado.
+## Sobre o formato
 
-Sete fotos têm a marca d'água do Ateliê. Estão com "COM-MARCA" no nome:
+As páginas do catálogo são retangulares (2:3) e o ML exibe tudo em quadrado.
+A página entra inteira, com as laterais preenchidas na cor da borda da
+própria arte — que varia de página para página. Preferi isso a cortar: num
+quadrado cortado, as peças altas (São Miguel, Suporte para Bíblia, Aparecida
+Geométrica) perdiam a base, e produto cortado na capa é o pior defeito que
+um anúncio pode ter.
 
-| Anúncio | Arquivo | Situação |
-|---|---|---|
-| 05 Anjo Luminária | 01-anjo-luminaria-COM-MARCA | PROBLEMA: é a única foto da peça |
-| 06 Porta Terço | 01-porta-terco-aparecida-COM-MARCA | PROBLEMA: é a única foto da peça |
-| 10 Divino Espírito Santo | 01-divino-espirito-santo-COM-MARCA | PROBLEMA: é a única foto da peça |
-| 12 Aparecida Vazada | 01-aparecida-vazada-COM-MARCA | PROBLEMA: é a única foto da peça |
-| 07 Busto Cristo Coroado | 02-busto-cristo-dourado-COM-MARCA | resolvido: já reordenei, a capa agora é a foto limpa |
-| 09 Cristo Clássico | 02-busto-cristo-marmore-COM-MARCA | resolvido: a capa (cobre) está limpa |
-| 11 N. S. das Graças | 02-nossa-senhora-gracas-medidas-COM-MARCA | resolvido: a capa está limpa |
+## Antes de anunciar
 
-Quatro anúncios (05, 06, 10 e 12) ficaram sem saída: a única foto que existe
-tem marca. Para esses, é preciso uma foto nova sem a marca - ou aceitar o
-risco de o anúncio cair em revisão.
+Três coisas que o catálogo não responde e que valem conferir, porque geram
+reclamação:
 
-As três últimas da tabela estão resolvidas: a capa é uma foto limpa e a foto
-com marca entra como secundária, onde é permitida.
+1. **O terço acompanha os porta-terços?** São três anúncios (02, 04 e 12) e
+   em todos a peça aparece fotografada com um terço. Se não acompanha, o
+   texto precisa dizer — receber menos do que a foto mostra dá ao comprador
+   direito a devolução paga pelo vendedor.
+2. **O LED.** O catálogo diz "LED incluso" na Luminária de Anjo (14).
+   Confirmar se vale também para as Luminárias de Jesus (19) e de Nossa
+   Senhora (20).
+3. **Peso de três peças.** Jesus Abençoa (18), Chaveiro (24) e Sagrada
+   Família (28) não têm peso no catálogo. O ML calcula frete pelo peso
+   declarado — sem ele, o frete sai errado.
 
-Observação sobre a 11: aquela foto é uma arte de divulgação, com o nome da
-peça e as medidas cotadas. Como foto secundária ela é ótima - comprador gosta
-de ver a medida. Só não pode ser a capa.
+Os textos dos anúncios estão em `anuncios-mercado-livre.md`, na raiz do
+projeto. Atenção: aquele arquivo foi escrito para as 12 peças que estavam no
+site, não para estas 32.
 
-## Uma divergência encontrada nas fotos
+## A pasta antiga
 
-No anúncio 09 (Busto Cristo Clássico), as duas fotos parecem ser de DUAS PEÇAS
-DIFERENTES, não do mesmo busto em dois acabamentos:
-
-- 01-busto-cristo-cobre: base barroca com acantos, olhar frontal
-- 02-busto-cristo-marmore-COM-MARCA: pedestal liso torneado, olhar de lado,
-  ombro desnudo com o manto cruzado
-
-São esculturas distintas. O site vende como "escolha o acabamento: cobre ou
-cinza mármore", o que faria o comprador esperar a mesma peça na outra cor.
-
-Isso precisa ser decidido antes de anunciar: ou são dois anúncios separados,
-ou o texto muda para deixar claro que são modelos diferentes. Do jeito que
-está, quem comprar o mármore esperando a peça da foto de capa vai reclamar.
-
-(Esse produto está oculto no site hoje, então não há risco imediato.)
-
-## Resumo
-
-24 fotos, 12 pastas. Todas 1200x1200 JPEG, prontas para subir.
-Dessas, 17 estão limpas e 7 têm a marca d'água.
+`fotos-mercado-livre-antigas/` tem a versão anterior, montada a partir das
+fotos do site. Ficou guardada por precaução, mas estas aqui são melhores:
+são fotos de catálogo, com medida e peso, e sem os problemas de marca
+d'água que afetavam 7 das 24 fotos antigas.
