@@ -1,8 +1,11 @@
 /**
- * Fichas do catálogo oficial (PDF de 22/11/2026).
+ * Fichas do catálogo oficial (PDF de 22/11/2026) e as duas artes
+ * padronizadas aprovadas depois, no mesmo formato 2:3.
  * Fotos, medidas, peso e cores. Não há preço no PDF.
  * slug é o slug já usado no site quando a peça existe; nos três modelos
  * novos, é o slug criado para esta loja.
+ * Imaculado Coração de Maria e Busto Sagrado Coração de Jesus não têm
+ * número de referência no PDF — a ficha só publica foto, altura e peso.
  */
 export type FichaCatalogo = {
   referencia: string;
@@ -590,6 +593,40 @@ export const FICHAS_CATALOGO: FichaCatalogo[] = [
     "observacoes": "",
     "imagens": [
       "/produtos/catalogo/virgem-maria-dourada.webp"
+    ]
+  },
+  {
+    "referencia": "",
+    "numero": 33,
+    "nome": "Imaculado Coração de Maria",
+    "slug": "imaculado-coracao-maria",
+    "novo": false,
+    "categoria": "devocionais",
+    "alturaCm": 20,
+    "dimensoes": "20 cm",
+    "pesoG": 380,
+    "pesoTexto": "380 g",
+    "cores": [],
+    "observacoes": "Arte padronizada aprovada depois do PDF. Sem número de referência. Altura 20 cm, peso da peça 380 g.",
+    "imagens": [
+      "/produtos/catalogo/imaculado-coracao-maria.webp"
+    ]
+  },
+  {
+    "referencia": "",
+    "numero": 34,
+    "nome": "Busto Sagrado Coração de Jesus",
+    "slug": "busto-sagrado-coracao-jesus",
+    "novo": false,
+    "categoria": "bustos",
+    "alturaCm": 18,
+    "dimensoes": "18 cm",
+    "pesoG": 300,
+    "pesoTexto": "300 g",
+    "cores": [],
+    "observacoes": "Arte padronizada aprovada depois do PDF. Sem número de referência. Altura 18 cm, peso da peça 300 g.",
+    "imagens": [
+      "/produtos/catalogo/busto-sagrado-coracao-jesus.webp"
     ]
   }
 ];

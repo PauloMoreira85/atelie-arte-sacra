@@ -76,8 +76,8 @@ export function mesclarFichas(base: Produto[]): Produto[] {
     usados.add(ficha.slug);
   }
 
-  // Peças do site que o PDF não traz (Imaculado Coração, Sagrado Coração,
-  // Busto Cristo Coroado, Jesus na Cruz) ficam com foto e texto de origem.
+  // Peças do site que ainda não têm ficha (Busto Cristo Coroado e Jesus na
+  // Cruz) ficam com foto e texto de origem.
   for (const produto of base) {
     if (!usados.has(produto.slug)) saida.push(produto);
   }
