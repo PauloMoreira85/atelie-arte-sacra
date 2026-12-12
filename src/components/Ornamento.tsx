@@ -81,9 +81,23 @@ export function Moldura({
   className?: string;
 }) {
   return (
-    <div
-      className={`moldura ${arco ? "moldura-com-arco" : ""} ${nicho ? "moldura-nicho" : ""} ${className}`}
-    >
+    <div className={`moldura ${nicho ? "moldura-nicho" : ""} ${className}`}>
+      {arco && !nicho && (
+        <svg viewBox="0 0 200 34" className="mb-2 block w-full" aria-hidden="true">
+          <path
+            d="M4 33 V20 A96 18 0 0 1 196 20 V33"
+            fill="none"
+            stroke="#b68938"
+            strokeWidth="1.3"
+          />
+          <path
+            d="M12 33 V22 A88 14 0 0 1 188 22 V33"
+            fill="none"
+            stroke="#d5b16a"
+            strokeWidth="0.7"
+          />
+        </svg>
+      )}
       <div className="moldura-miolo">{children}</div>
     </div>
   );

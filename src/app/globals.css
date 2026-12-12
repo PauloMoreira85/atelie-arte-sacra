@@ -212,21 +212,12 @@ h4 {
     #f6f0e6;
 }
 
-.moldura-com-arco {
-  border-radius: 50% 50% 3px 3px / 12% 12% 3px 3px;
-}
-
 .moldura-nicho {
   border-radius: 50% 50% 3px 3px / 18% 18% 3px 3px;
 }
 
-.moldura-com-arco .moldura-miolo,
 .moldura-nicho .moldura-miolo {
   overflow: hidden;
-  border-radius: 50% 50% 2px 2px / 11% 11% 2px 2px;
-}
-
-.moldura-nicho .moldura-miolo {
   border-radius: 50% 50% 2px 2px / 16% 16% 2px 2px;
   background: #100e0c;
 }

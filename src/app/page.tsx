@@ -8,9 +8,9 @@ import { formatarPreco, temPreco } from "@/data/produtos";
 import { LOJA, linkWhatsApp } from "@/data/loja";
 
 const FOTO_CATEGORIA: Record<string, string> = {
-  luminarias: "/produtos/luminaria-anjo.webp",
-  bustos: "/produtos/sagrado-coracao-jesus-hero.webp",
-  devocionais: "/produtos/presepio.webp",
+  luminarias: "/produtos/catalogo/luminaria-de-anjo.webp",
+  bustos: "/produtos/catalogo/busto-de-jesus-com-coroa-de-espinhos.webp",
+  devocionais: "/produtos/catalogo/presepio.webp",
 };
 
 const PASSOS = [
@@ -174,7 +174,7 @@ export default async function Home() {
             return (
               <Link key={c.slug} href={`/loja/${c.slug}`} className="group block">
                 <Moldura arco>
-                  <div className="relative aspect-[4/5]">
+                  <div className="relative aspect-[2/3]">
                     <Image
                       src={foto}
                       alt=""
@@ -200,7 +200,7 @@ export default async function Home() {
         <section id="evidencia" className="banda-vinho">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-20">
             <Moldura>
-              <div className="relative aspect-[4/5] bg-[#f6f0e6]">
+              <div className="relative aspect-[2/3] bg-[#f6f0e6]">
                 {evidencia.imagens[0] && (
                   <Image
                     src={evidencia.imagens[0]}

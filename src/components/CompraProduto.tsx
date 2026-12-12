@@ -231,11 +231,30 @@ export function CompraProduto({
           ))}
         </div>
 
-        <dl className="mt-8 grid gap-4 border-t border-pergaminho pt-6 text-sm sm:grid-cols-2">
+        <dl className="mt-8 grid gap-4 border-t border-[#e0d0b8] pt-6 text-sm sm:grid-cols-2">
+          {produto.referencia && (
+            <div>
+              <dt className="rotulo text-tinta-fraca">Referência</dt>
+              <dd className="mt-1 text-tinta">{produto.referencia}</dd>
+            </div>
+          )}
           <div>
-            <dt className="rotulo text-tinta-fraca">Medidas</dt>
-            <dd className="mt-1 text-tinta">{medidas} cm</dd>
+            <dt className="rotulo text-tinta-fraca">Altura e medidas</dt>
+            <dd className="mt-1 text-tinta">
+              {produto.dimensoesTexto ?? `${medidas} cm`}
+            </dd>
           </div>
+          {(produto.pesoTexto || produto.pesoPecaG != null || produto.referencia) && (
+            <div>
+              <dt className="rotulo text-tinta-fraca">Peso da peça</dt>
+              <dd className="mt-1 text-tinta">
+                {produto.pesoTexto ??
+                  (produto.pesoPecaG != null
+                    ? `${produto.pesoPecaG.toLocaleString("pt-BR")} g`
+                    : "Não informado no catálogo")}
+              </dd>
+            </div>
+          )}
           <div>
             <dt className="rotulo text-tinta-fraca">Produção</dt>
             <dd className="mt-1 text-tinta">

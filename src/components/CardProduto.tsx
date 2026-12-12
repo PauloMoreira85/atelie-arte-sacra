@@ -1,12 +1,17 @@
 import Link from "next/link";
 import Image from "next/image";
-import { formatarPreco, temPreco, type Produto } from "@/data/produtos";
+import { formatarPreco, linhaFicha, temPreco, type Produto } from "@/data/produtos";
 import { linkWhatsApp } from "@/data/loja";
 import { Moldura } from "@/components/Ornamento";
 
-/** Usa a versão -card (quadrada) da primeira imagem do produto. */
+/**
+ * A ficha do catálogo já é a arte inteira, em 2:3. Não existe versão -card
+ * dela — usar o recorte cortaria título, medida e rodapé.
+ */
 export const imagemCard = (caminho: string) =>
-  caminho.replace(/\.webp$/, "-card.webp");
+  caminho.includes("/catalogo/")
+    ? caminho
+    : caminho.replace(/\.webp$/, "-card.webp");
 
 export function CardProduto({
   produto,
@@ -18,13 +23,15 @@ export function CardProduto({
   categoriaNome?: string;
 }) {
   const aVenda = temPreco(produto.preco);
+  const ficha = linhaFicha(produto);
+  const fichaCatalogo = produto.imagens[0]?.includes("/catalogo/");
 
   return (
     <article className="group flex h-full flex-col">
       <Link href={`/produto/${produto.slug}`} className="block">
         <Moldura>
           <div
-            className="relative aspect-[4/5]"
+            className={`relative ${fichaCatalogo ? "aspect-[2/3]" : "aspect-[4/5]"}`}
             style={
               produto.fundoCard ? { backgroundColor: produto.fundoCard } : undefined
             }
@@ -35,7 +42,7 @@ export function CardProduto({
                 alt={produto.nome}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-contain p-2"
+                className={fichaCatalogo ? "object-contain" : "object-contain p-2"}
                 priority={prioridade}
               />
             ) : (
@@ -64,6 +71,9 @@ export function CardProduto({
         <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-tinta-suave">
           {produto.resumo}
         </p>
+        {ficha && ficha !== produto.resumo && (
+          <p className="mt-2 text-xs tracking-wide text-[#8c6523]">{ficha}</p>
+        )}
         <div className="mt-auto pt-4">
           {aVenda ? (
             <p className="text-[1.05rem] font-medium tabular-nums text-tinta">
