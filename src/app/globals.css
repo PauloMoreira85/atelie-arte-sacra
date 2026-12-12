@@ -1,9 +1,8 @@
 @import "tailwindcss";
 
 /*
-  Tema escuro. As artes dos produtos são feitas em fundo preto com a logo
-  dourada embutida, então o site acompanha: a peça e a marca flutuam sem
-  moldura visível, como numa vitrine de joalheria.
+  Basílica & Mármore. O painel continua nos tokens escuros (preto, creme,
+  ouro) e fica isolado em .tema-painel.
 */
 @theme {
   --color-preto: #000000;
@@ -19,50 +18,253 @@
   --color-creme-suave: #cdc4b4;
   --color-creme-fraco: #8e8577;
 
+  --color-marmore: #faf6ee;
+  --color-marfim: #faf6ee;
+  --color-marfim-puro: #fffdf8;
+  --color-alabastro: #f3ece0;
+  --color-pergaminho: #e4d7c4;
+
+  --color-tinta: #1e1715;
+  --color-tinta-suave: #5a4e46;
+  --color-tinta-fraca: #8a796c;
+
+  --color-vinho: #5a1622;
+  --color-vinho-claro: #6f1d2c;
+  --color-vinho-fundo: #3c0d15;
+  --color-liturgico: #6f1d2c;
+  --color-liturgico-escuro: #5a1622;
+
+  --color-metal: #b68938;
+  --color-metal-claro: #d5b16a;
+  --color-metal-escuro: #8c6523;
+
+  --color-noite: #1e1715;
+  --color-noite-suave: #2a211c;
+
   --font-display: var(--font-cormorant), Georgia, "Times New Roman", serif;
-  --font-corpo: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-inscricao: var(--font-cinzel), "Times New Roman", serif;
+  --font-corpo: var(--font-source), system-ui, -apple-system, sans-serif;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--color-preto);
-  color: var(--color-creme);
+  background-color: var(--color-marmore);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.26  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/><path d='M-10 70 C 90 40 180 130 430 80' fill='none' stroke='%23c4b296' stroke-width='0.7' opacity='0.45'/><path d='M-10 250 C 140 210 220 300 430 240' fill='none' stroke='%23d9c8aa' stroke-width='0.5' opacity='0.4'/><path d='M40 -10 C 70 120 20 220 80 430' fill='none' stroke='%23bba888' stroke-width='0.4' opacity='0.28'/></svg>"),
+    linear-gradient(180deg, rgba(255, 252, 246, 0.55), rgba(243, 236, 224, 0.2));
+  background-size: 420px 420px, 100% 100%;
+  color: var(--color-tinta);
   font-family: var(--font-corpo);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, h4 {
+h1,
+h2,
+h3,
+h4 {
   font-family: var(--font-display);
-  font-weight: 300;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
-/* Filete dourado entre seções, igual ao traço da logo. */
+.rotulo {
+  font-family: var(--font-inscricao);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.15rem;
+  padding: 0.85rem 1.5rem;
+  font-family: var(--font-inscricao);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.btn-solene {
+  background: linear-gradient(180deg, #7a2433 0%, #5a1622 55%, #4a121c 100%);
+  color: #faf6ee;
+  box-shadow:
+    inset 0 0 0 1px #d5b16a,
+    0 10px 24px rgba(60, 13, 21, 0.18);
+}
+
+.btn-solene:hover {
+  background: #3c0d15;
+}
+
+.btn-claro {
+  background: linear-gradient(180deg, #fffdf8, #f3ece0);
+  color: #3c0d15;
+  box-shadow: inset 0 0 0 1px #d5b16a;
+}
+
+.btn-claro:hover {
+  background: #fff;
+}
+
+.btn-linha {
+  border: 1px solid #b68938;
+  background: transparent;
+  color: #5a1622;
+}
+
+.btn-linha:hover {
+  background: rgba(90, 22, 34, 0.05);
+  border-color: #8c6523;
+}
+
+.btn-linha-claro {
+  border: 1px solid rgba(213, 177, 106, 0.8);
+  background: transparent;
+  color: #faf6ee;
+}
+
+.btn-linha-claro:hover {
+  background: rgba(250, 246, 238, 0.08);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.campo {
+  width: 100%;
+  border: 1px solid #e0d0b8;
+  background: rgba(255, 253, 248, 0.9);
+  color: var(--color-tinta);
+  padding: 0.75rem 0.9rem;
+  font-size: 0.95rem;
+}
+
+.campo::placeholder {
+  color: var(--color-tinta-fraca);
+}
+
+.campo:focus {
+  outline: none;
+  border-color: #b68938;
+}
+
 .filete-ouro {
   height: 1px;
   background: linear-gradient(
     to right,
     transparent,
-    var(--color-ouro) 20%,
-    var(--color-ouro) 80%,
+    #d5b16a 18%,
+    #8c6523 50%,
+    #d5b16a 82%,
     transparent
   );
-  opacity: 0.4;
 }
 
-/* Brilho quente atrás da peça em destaque. */
-.halo-ouro {
-  background: radial-gradient(
-    ellipse at center,
-    color-mix(in srgb, var(--color-ouro) 13%, transparent) 0%,
-    transparent 68%
-  );
+.moldura {
+  position: relative;
+  padding: 10px;
+  background:
+    linear-gradient(#faf6ee, #faf6ee) padding-box,
+    linear-gradient(155deg, #f3e6c8, #d5b16a 42%, #8c6523) border-box;
+  border: 1px solid transparent;
+  box-shadow:
+    0 18px 40px rgba(60, 13, 21, 0.1),
+    inset 0 0 0 1px rgba(182, 137, 56, 0.35);
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.group:hover .moldura,
+.moldura:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 26px 50px rgba(60, 13, 21, 0.16),
+    inset 0 0 0 1px rgba(182, 137, 56, 0.55);
+}
+
+.moldura-miolo {
+  position: relative;
+  border: 1px solid rgba(182, 137, 56, 0.55);
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(213, 177, 106, 0.28), transparent 62%),
+    #f6f0e6;
+}
+
+.moldura-nicho {
+  border-radius: 50% 50% 3px 3px / 18% 18% 3px 3px;
+}
+
+.moldura-nicho .moldura-miolo {
+  overflow: hidden;
+  border-radius: 50% 50% 2px 2px / 16% 16% 2px 2px;
+  background: #100e0c;
+}
+
+.medalhao {
+  display: inline-flex;
+  height: 4.6rem;
+  width: 4.6rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 38%, #fffaf3, #f0e2c4 72%);
+  box-shadow:
+    inset 0 0 0 1px #d5b16a,
+    0 0 0 6px #faf6ee,
+    0 0 0 7px #b68938;
+  color: #8c6523;
+  font-family: var(--font-inscricao);
+  font-size: 1.35rem;
+  letter-spacing: 0.06em;
+}
+
+.faixa-vinho {
+  background: linear-gradient(90deg, #3c0d15, #5a1622 50%, #3c0d15);
+  color: #faf6ee;
+  box-shadow: inset 0 -1px 0 #b68938;
+}
+
+.banda-vinho {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(213, 177, 106, 0.16), transparent 42%),
+    radial-gradient(ellipse at 80% 100%, rgba(213, 177, 106, 0.1), transparent 40%),
+    #3c0d15;
+  color: #faf6ee;
+}
+
+.tema-painel {
+  color-scheme: dark;
+  background: var(--color-preto);
+  color: var(--color-creme);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {
@@ -71,14 +273,19 @@ h1, h2, h3, h4 {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  .group:hover .moldura,
+  .moldura:hover {
+    transform: none;
+  }
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-ouro) 32%, transparent);
-  color: var(--color-creme);
+  background: #e7c9a4;
+  color: #1e1715;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-ouro);
-  outline-offset: 2px;
+  outline: 2px solid #b68938;
+  outline-offset: 3px;
 }

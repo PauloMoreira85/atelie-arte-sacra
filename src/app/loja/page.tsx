@@ -1,28 +1,33 @@
 import type { Metadata } from "next";
-import { CardProduto } from "@/components/CardProduto";
-import { listarProdutos } from "@/lib/catalogo";
+import { Vitrine } from "@/components/Vitrine";
+import { TituloSecao } from "@/components/Ornamento";
+import { listarCategorias, listarProdutos } from "@/lib/catalogo";
 
 export const metadata: Metadata = {
   title: "Loja",
   description:
-    "Todas as peças do ateliê: luminárias, bustos e devocionais em impressão 3D.",
+    "Todas as peças do ateliê: luminárias, bustos e devocionais, feitos sob encomenda.",
 };
 
 export default async function LojaPage() {
-  const PRODUTOS = await listarProdutos();
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      <header className="mb-12 text-center">
-        <h1 className="font-display text-5xl text-creme">Nossas peças</h1>
-        <p className="mt-3 text-creme-fraco">
-          Todas feitas sob encomenda, uma a uma.
-        </p>
-      </header>
+  const [produtos, categorias] = await Promise.all([
+    listarProdutos(),
+    listarCategorias(),
+  ]);
+  const lista = Object.entries(categorias).map(([slug, c]) => ({
+    slug,
+    nome: c.nome,
+  }));
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {PRODUTOS.map((p, i) => (
-          <CardProduto key={p.slug} produto={p} prioridade={i < 3} />
-        ))}
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
+      <TituloSecao
+        rotulo="Loja"
+        titulo="A coleção"
+        texto="Peças modeladas em 3D e acabadas à mão, uma a uma, sob encomenda."
+      />
+      <div className="mt-12">
+        <Vitrine produtos={produtos} categorias={lista} />
       </div>
     </div>
   );

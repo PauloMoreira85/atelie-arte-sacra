@@ -1,29 +1,31 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { LOJA, linkWhatsApp } from "@/data/loja";
+import { Divisor } from "@/components/Ornamento";
 
 export const metadata: Metadata = {
-  title: "Sobre o ateliê",
+  title: "O ateliê",
   description:
     "Como nascem as peças do Ateliê Arte Sacra: modelagem, impressão 3D e acabamento à mão.",
 };
 
 export default function SobrePage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+    <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:py-20">
       <Image
         src="/marca/logo.webp"
         alt={LOJA.nome}
         width={260}
         height={260}
-        className="mx-auto mb-10 w-52 rounded-xl"
+        className="mx-auto mb-10 w-44"
       />
 
-      <h1 className="text-center font-display text-5xl text-creme">
-        Sobre o ateliê
+      <p className="rotulo text-center text-liturgico-escuro">O ateliê</p>
+      <h1 className="mt-3 text-center font-display text-5xl text-tinta sm:text-6xl">
+        Peças de fé, feitas uma a uma
       </h1>
 
-      <div className="mt-10 space-y-5 text-[17px] leading-relaxed text-creme-suave">
+      <div className="mt-10 space-y-5 text-[17px] leading-relaxed text-tinta-suave">
         <p>
           O Ateliê Arte Sacra nasceu do encontro entre a tecnologia da impressão
           3D e uma tradição muito mais antiga: a de representar em imagem aquilo
@@ -44,13 +46,15 @@ export default function SobrePage() {
         </p>
       </div>
 
-      <div className="my-12 filete-ouro" />
+      <div className="my-14">
+        <Divisor />
+      </div>
 
       <section>
-        <h2 className="font-display text-3xl text-creme">
+        <h2 className="font-display text-4xl text-tinta">
           Encomendas em quantidade
         </h2>
-        <p className="mt-4 leading-relaxed text-creme-suave">
+        <p className="mt-4 leading-relaxed text-tinta-suave">
           Fazemos lembrancinhas para batizado, primeira comunhão, crisma e
           casamento, com preço especial a partir de 20 unidades. Se a sua
           paróquia ou família tem uma devoção específica, fale com a gente: na
@@ -60,31 +64,34 @@ export default function SobrePage() {
           href={linkWhatsApp("Olá! Gostaria de falar sobre uma encomenda.")}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-8 inline-block rounded-full bg-ouro px-8 py-3 text-sm font-medium text-preto transition-colors hover:bg-ouro-claro"
+          className="btn btn-solene mt-8"
         >
           Falar no WhatsApp
         </a>
+        <p className="mt-4 text-sm text-tinta-fraca">{LOJA.cidade}</p>
       </section>
 
-      <div className="my-12 filete-ouro" />
+      <div className="my-14">
+        <Divisor />
+      </div>
 
       <section>
-        <h2 className="font-display text-3xl text-creme">Cuidados com a peça</h2>
-        <ul className="mt-4 space-y-2 leading-relaxed text-creme-suave">
-          <li>
+        <h2 className="font-display text-4xl text-tinta">Cuidados com a peça</h2>
+        <ul className="mt-6 space-y-4 leading-relaxed text-tinta-suave">
+          <li className="border-t border-pergaminho pt-4">
             Limpe com pano seco ou levemente úmido. Não use álcool, acetona ou
             produtos abrasivos no acabamento metálico.
           </li>
-          <li>
+          <li className="border-t border-pergaminho pt-4">
             Evite deixar a peça dentro do carro fechado ou sob sol direto e
             forte por muitas horas.
           </li>
-          <li>
+          <li className="border-t border-pergaminho pt-4">
             Nas luminárias, use apenas a base LED que acompanha o produto. Ela
             não esquenta e é segura para deixar ligada à noite.
           </li>
         </ul>
       </section>
-    </div>
+    </article>
   );
 }

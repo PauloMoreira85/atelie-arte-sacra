@@ -59,6 +59,14 @@ export type Produto = {
   fundoCard?: string;
   /** Dias úteis para produzir. Peça é feita sob encomenda. */
   prazoProducao: number;
+  /** Referência do catálogo oficial, quando a peça tem ficha. */
+  referencia?: string;
+  /** Medidas como estão escritas no catálogo. */
+  dimensoesTexto?: string;
+  /** Peso da PEÇA em gramas. Não é o peso da caixa de envio. */
+  pesoPecaG?: number | null;
+  /** Peso como está escrito no catálogo, quando há mais de um valor. */
+  pesoTexto?: string | null;
 };
 
 export type Categoria = "luminarias" | "bustos" | "devocionais";
@@ -235,3 +243,23 @@ export const formatarPreco = (centavos: number) =>
     style: "currency",
     currency: "BRL",
   });
+
+/**
+ * Peça sem preço (zero ou valor inválido) fica sob consulta.
+ * Não entra no checkout: um valor zerado viraria pedido grátis.
+ */
+export const temPreco = (centavos: number) =>
+  Number.isFinite(centavos) && centavos > 0;
+
+/** Linha curta do card: "16 cm · 46 g". Omite o peso quando o catálogo não tem. */
+export const linhaFicha = (produto: Produto) => {
+  const dim = produto.dimensoesTexto?.trim();
+  const pesoSimples =
+    produto.pesoPecaG != null &&
+    produto.pesoTexto &&
+    !produto.pesoTexto.includes(" e ");
+  if (dim && pesoSimples) return `${dim} · ${produto.pesoPecaG} g`;
+  if (dim) return dim;
+  if (produto.pesoPecaG != null) return `${produto.pesoPecaG} g`;
+  return null;
+};

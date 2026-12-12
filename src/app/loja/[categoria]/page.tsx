@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CardProduto } from "@/components/CardProduto";
+import { Vitrine } from "@/components/Vitrine";
+import { TituloSecao } from "@/components/Ornamento";
 import { CATEGORIAS, type Categoria } from "@/data/produtos";
 import { listarProdutos, listarCategorias } from "@/lib/catalogo";
 
@@ -30,34 +31,41 @@ export default async function CategoriaPage({ params }: Props) {
     listarCategorias(),
     listarProdutos(),
   ]);
-  const info = todas[categoria];
+  const info = todas[categoria] ?? CATEGORIAS[categoria];
+  const lista = Object.entries(todas).map(([slug, c]) => ({
+    slug,
+    nome: c.nome,
+  }));
   const itens = produtos.filter((p) => p.categoria === categoria);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      <nav className="mb-8 text-sm text-creme-fraco">
-        <Link href="/loja" className="hover:text-ouro-claro">
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
+      <nav className="mb-8 text-sm text-tinta-fraca">
+        <Link href="/loja" className="hover:text-liturgico-escuro">
           Loja
         </Link>
         <span className="mx-2">/</span>
-        <span className="text-creme-suave">{info.nome}</span>
+        <span className="text-tinta-suave">{info.nome}</span>
       </nav>
 
-      <header className="mb-12">
-        <h1 className="font-display text-5xl text-creme">{info.nome}</h1>
-        <p className="mt-3 text-creme-fraco">{info.descricao}</p>
-      </header>
+      <TituloSecao rotulo="Coleção" titulo={info.nome} texto={info.descricao} />
 
       {itens.length > 0 ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {itens.map((p, i) => (
-            <CardProduto key={p.slug} produto={p} prioridade={i < 3} />
-          ))}
+        <div className="mt-12">
+          <Vitrine
+            produtos={itens}
+            categorias={lista}
+            categoriaAtiva={categoria}
+            navegar
+          />
         </div>
       ) : (
-        <p className="text-creme-fraco">
+        <p className="mt-12 text-tinta-suave">
           Ainda não há peças nesta categoria.{" "}
-          <Link href="/loja" className="text-ouro-claro underline underline-offset-4">
+          <Link
+            href="/loja"
+            className="text-liturgico-escuro underline underline-offset-4"
+          >
             Ver todas
           </Link>
         </p>

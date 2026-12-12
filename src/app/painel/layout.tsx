@@ -13,5 +13,7 @@ export default function PainelLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  // O miolo do painel permanece no tema escuro original. O cabeçalho e o
+  // rodapé públicos é que passaram ao marfim.
+  return <div className="tema-painel flex flex-1 flex-col">{children}</div>;
 }

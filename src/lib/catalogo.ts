@@ -7,6 +7,7 @@ import {
   type Produto,
   type Categoria,
 } from "@/data/produtos";
+import { mesclarFichas } from "@/data/aplicar-ficha";
 
 /**
  * Catálogo do site.
@@ -91,9 +92,12 @@ const buscarDoBanco = unstable_cache(
 );
 
 export async function listarProdutos(): Promise<Produto[]> {
-  if (!supabaseConfigurado()) return PRODUTOS_ARQUIVO;
+  // A ficha oficial entra por cima da fonte (arquivo ou banco): troca a foto
+  // e publica medida, peso e referência. Preço e frete continuam os da fonte.
+  // Os três modelos que só existem no PDF são acrescentados, sem preço.
+  if (!supabaseConfigurado()) return mesclarFichas(PRODUTOS_ARQUIVO);
   const doBanco = await buscarDoBanco();
-  return doBanco ?? PRODUTOS_ARQUIVO;
+  return mesclarFichas(doBanco ?? PRODUTOS_ARQUIVO);
 }
 
 export async function produtoPorSlug(slug: string) {

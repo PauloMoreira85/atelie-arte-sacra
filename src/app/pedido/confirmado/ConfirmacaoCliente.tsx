@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useCarrinho } from "@/lib/carrinho";
 import { LOJA, linkWhatsApp } from "@/data/loja";
 import { registrarCompra } from "@/lib/rastreamento";
+import { Estrela } from "@/components/Ornamento";
 
 export function ConfirmacaoCliente() {
   const { limpar, carregado } = useCarrinho();
@@ -26,44 +27,28 @@ export function ConfirmacaoCliente() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6">
-      <div className="mx-auto mb-8 flex h-16 w-16 items-center justify-center rounded-full border border-ouro/40">
-        <svg
-          width="28"
-          height="28"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          className="text-ouro-claro"
-          aria-hidden="true"
-        >
-          <path d="M20 6L9 17l-5-5" />
-        </svg>
-      </div>
+      <Estrela className="mx-auto mb-8 h-6 w-6 text-liturgico" />
 
-      <h1 className="font-display text-4xl text-creme">Pedido recebido!</h1>
+      <h1 className="font-display text-5xl text-tinta">Pedido recebido</h1>
 
-      <p className="mt-5 leading-relaxed text-creme-suave">
+      <p className="mt-5 leading-relaxed text-tinta-suave">
         Obrigado pela confiança. Assim que o pagamento for compensado, sua peça
         entra na fila de produção — e a gente te avisa por e-mail e WhatsApp em
         cada etapa.
       </p>
 
       {referencia && (
-        <p className="mt-6 text-sm text-creme-fraco">
+        <p className="mt-6 text-sm text-tinta-fraca">
           Número do pedido:{" "}
-          <span className="text-ouro-claro">{referencia}</span>
+          <span className="text-tinta">{referencia}</span>
           <br />
           Guarde este número para falar com a gente.
         </p>
       )}
 
-      <div className="mt-10 flex flex-wrap justify-center gap-4">
-        <Link
-          href="/loja"
-          className="rounded-full bg-ouro px-8 py-3 text-sm font-medium text-preto transition-colors hover:bg-ouro-claro"
-        >
-          Continuar comprando
+      <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <Link href="/loja" className="btn btn-solene">
+          Continuar vendo as peças
         </Link>
         <a
           href={linkWhatsApp(
@@ -73,15 +58,13 @@ export function ConfirmacaoCliente() {
           )}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-full border border-ouro/40 px-8 py-3 text-sm text-creme transition-colors hover:border-ouro hover:text-ouro-claro"
+          className="btn btn-linha"
         >
           Falar no WhatsApp
         </a>
       </div>
 
-      <p className="mt-8 text-xs text-creme-fraco">
-        Dúvidas? {LOJA.email}
-      </p>
+      <p className="mt-8 text-xs text-tinta-fraca">Dúvidas? {LOJA.email}</p>
     </div>
   );
 }

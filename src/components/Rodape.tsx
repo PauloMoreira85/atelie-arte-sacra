@@ -1,109 +1,96 @@
 import Link from "next/link";
 import Image from "next/image";
 import { LOJA, linkWhatsApp } from "@/data/loja";
-import { CATEGORIAS } from "@/data/produtos";
+import type { ItemNav } from "@/components/Cabecalho";
+import { Divisor } from "@/components/Ornamento";
 
-export function Rodape() {
+export function Rodape({ categorias }: { categorias: ItemNav[] }) {
   const ano = new Date().getFullYear();
 
   return (
-    <footer className="mt-24 border-t border-ouro/15 bg-carvao">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
-        <div>
-          <Image
-            src="/marca/logo.webp"
-            alt={LOJA.nome}
-            width={220}
-            height={220}
-            className="mb-4 w-44 rounded-lg"
-          />
-          <p className="max-w-xs text-sm leading-relaxed text-creme-fraco">
-            {LOJA.descricao}
-          </p>
-        </div>
+    <footer className="banda-vinho mt-8">
+      <div className="h-px bg-gradient-to-r from-transparent via-[#d5b16a] to-transparent" />
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <Divisor claro />
+        <div className="grid gap-12 py-12 md:grid-cols-[1.3fr_1fr_1fr]">
+          <div>
+            <Image
+              src="/marca/simbolo.webp"
+              alt=""
+              width={72}
+              height={72}
+              className="mb-5 h-16 w-16 object-contain"
+            />
+            <p className="font-display text-3xl text-[#faf6ee]">{LOJA.nome}</p>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#faf6ee]/72">
+              {LOJA.descricao}
+            </p>
+          </div>
 
-        <div>
-          <h3 className="mb-4 text-sm uppercase tracking-widest text-ouro-claro">
-            Categorias
-          </h3>
-          <ul className="space-y-2 text-sm">
-            {Object.entries(CATEGORIAS).map(([slug, c]) => (
-              <li key={slug}>
-                <Link
-                  href={`/loja/${slug}`}
-                  className="text-creme-suave transition-colors hover:text-ouro-claro"
-                >
-                  {c.nome}
+          <div>
+            <h2 className="rotulo text-[#d5b16a]">A coleção</h2>
+            <ul className="mt-5 space-y-2.5 text-sm">
+              <li>
+                <Link href="/loja" className="text-[#faf6ee]/80 hover:text-[#d5b16a]">
+                  Todas as peças
                 </Link>
               </li>
-            ))}
-            <li>
-              <Link
-                href="/sobre"
-                className="text-creme-suave transition-colors hover:text-ouro-claro"
-              >
-                Sobre o ateliê
-              </Link>
-            </li>
-          </ul>
+              {categorias.map((c) => (
+                <li key={c.href}>
+                  <Link href={c.href} className="text-[#faf6ee]/80 hover:text-[#d5b16a]">
+                    {c.rotulo}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/sobre" className="text-[#faf6ee]/80 hover:text-[#d5b16a]">
+                  O ateliê
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="rotulo text-[#d5b16a]">Contato</h2>
+            <ul className="mt-5 space-y-2.5 text-sm text-[#faf6ee]/80">
+              <li>
+                <a
+                  href={linkWhatsApp("Olá! Vim pelo site e gostaria de saber mais.")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#d5b16a]"
+                >
+                  WhatsApp
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`https://instagram.com/${LOJA.instagram}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#d5b16a]"
+                >
+                  @{LOJA.instagram}
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${LOJA.email}`} className="hover:text-[#d5b16a]">
+                  {LOJA.email}
+                </a>
+              </li>
+              <li className="pt-2 text-[#faf6ee]/55">{LOJA.cidade}</li>
+            </ul>
+          </div>
         </div>
 
-        <div>
-          <h3 className="mb-4 text-sm uppercase tracking-widest text-ouro-claro">
-            Contato
-          </h3>
-          <ul className="space-y-2 text-sm text-creme-suave">
-            <li>
-              <a
-                href={linkWhatsApp("Olá! Vim pelo site e gostaria de saber mais.")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-colors hover:text-ouro-claro"
-              >
-                WhatsApp
-              </a>
-            </li>
-            <li>
-              <a
-                href={`https://instagram.com/${LOJA.instagram}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-colors hover:text-ouro-claro"
-              >
-                @{LOJA.instagram}
-              </a>
-            </li>
-            <li>
-              <a
-                href={`mailto:${LOJA.email}`}
-                className="transition-colors hover:text-ouro-claro"
-              >
-                {LOJA.email}
-              </a>
-            </li>
-            <li className="pt-2 text-creme-fraco">{LOJA.cidade}</li>
-          </ul>
-        </div>
-      </div>
-
-      <div className="filete-ouro" />
-
-      <div className="mx-auto max-w-6xl px-4 py-6 text-center text-xs text-creme-fraco sm:px-6">
-        <p>
-          © {ano} {LOJA.nome}. Peças feitas sob encomenda, uma a uma.
-        </p>
-        {/*
-          Entrada do painel. Fica discreta de propósito: anunciar "Admin" no
-          menu principal só convida visitante curioso a tentar entrar.
-        */}
-        <p className="mt-2">
-          <Link
-            href="/painel"
-            className="text-creme-fraco/50 transition-colors hover:text-ouro-claro"
-          >
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-[#d5b16a]/30 py-6 text-center text-xs text-[#faf6ee]/55 sm:flex-row sm:text-left">
+          <p>
+            © {ano} {LOJA.nome}. Peças feitas sob encomenda, uma a uma.
+          </p>
+          <Link href="/painel" className="hover:text-[#d5b16a]">
             Painel
           </Link>
-        </p>
+        </div>
       </div>
     </footer>
   );
