@@ -80,13 +80,11 @@ export function CalculadoraFrete() {
 
   return (
     <div>
-      <p className="mb-3 text-sm uppercase tracking-widest text-ouro-claro">
-        Entrega
-      </p>
+      <p className="rotulo mb-3 text-liturgico-escuro">Entrega</p>
 
       {temFreteGratis ? (
-        <p className="rounded-lg border border-ouro/30 bg-ouro/5 p-3 text-sm text-creme-suave">
-          Seu pedido tem <strong className="text-ouro-claro">frete grátis</strong>.
+        <p className="border border-pergaminho bg-alabastro p-3 text-sm text-tinta-suave">
+          Seu pedido tem <strong className="text-tinta">frete grátis</strong>.
           O endereço de entrega é pedido na página de pagamento.
         </p>
       ) : (
@@ -99,12 +97,12 @@ export function CalculadoraFrete() {
               inputMode="numeric"
               autoComplete="postal-code"
               aria-label="CEP para calcular o frete"
-              className="w-full rounded-lg border border-ouro/25 bg-preto px-3 py-2 text-sm text-creme placeholder:text-creme-fraco/60 focus:border-ouro focus:outline-none"
+              className="campo"
             />
             <button
               type="submit"
               disabled={carregando}
-              className="shrink-0 rounded-lg border border-ouro/40 px-4 py-2 text-sm text-creme transition-colors hover:border-ouro hover:text-ouro-claro disabled:opacity-60"
+              className="btn btn-linha shrink-0 px-4"
             >
               {carregando ? "…" : "Calcular"}
             </button>
@@ -112,7 +110,7 @@ export function CalculadoraFrete() {
 
           {erro && (
             <div className="mt-2" role="alert">
-              <p className="text-sm text-red-300">{erro}</p>
+              <p className="text-sm text-red-900">{erro}</p>
               {pedirWhatsApp && (
                 <a
                   href={linkWhatsApp(
@@ -120,7 +118,7 @@ export function CalculadoraFrete() {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 inline-block rounded-full border border-ouro/40 px-4 py-2 text-xs text-creme transition-colors hover:border-ouro hover:text-ouro-claro"
+                  className="btn btn-linha mt-3 px-4 text-xs"
                 >
                   Combinar o frete no WhatsApp
                 </a>
@@ -144,10 +142,10 @@ export function CalculadoraFrete() {
                         })
                       }
                       aria-pressed={ativa}
-                      className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
+                      className={`flex w-full items-center justify-between border px-3 py-2 text-left text-sm transition-colors ${
                         ativa
-                          ? "border-ouro bg-ouro/10"
-                          : "border-ouro/20 hover:border-ouro/50"
+                          ? "border-noite bg-noite text-marfim"
+                          : "border-pergaminho hover:border-liturgico"
                       }`}
                     >
                       <span>
@@ -156,14 +154,16 @@ export function CalculadoraFrete() {
                           Centralizado" sozinho não diz nada ao cliente, e
                           agora cotamos Jadlog, Loggi e JeT além dos Correios.
                         */}
-                        <span className="text-creme">
+                        <span className={ativa ? "text-marfim" : "text-tinta"}>
                           {o.empresa ? `${o.empresa} ${o.nome}` : o.nome}
                         </span>
-                        <span className="block text-xs text-creme-fraco">
+                        <span
+                          className={`block text-xs ${ativa ? "text-marfim/70" : "text-tinta-fraca"}`}
+                        >
                           {o.prazoDias} dias úteis após a produção
                         </span>
                       </span>
-                      <span className="text-ouro-claro">
+                      <span className="tabular-nums">
                         {formatarPreco(o.preco)}
                       </span>
                     </button>
@@ -174,7 +174,7 @@ export function CalculadoraFrete() {
           )}
 
           {!opcoes && !erro && (
-            <p className="mt-2 text-xs text-creme-fraco">
+            <p className="mt-2 text-xs text-tinta-fraca">
               Informe o CEP para ver o valor e o prazo da entrega.
             </p>
           )}

@@ -4,8 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCarrinho } from "@/lib/carrinho";
-import { formatarPreco, type Produto } from "@/data/produtos";
-import { LOJA } from "@/data/loja";
+import { formatarPreco, temPreco, type Produto } from "@/data/produtos";
+import { LOJA, linkWhatsApp } from "@/data/loja";
+import { imagemCard } from "@/components/CardProduto";
 import {
   adicionarAoCarrinho,
   itemDoProduto,
@@ -16,10 +17,16 @@ import {
  * Galeria + quantidade + adicionar ao carrinho.
  * Client component porque mexe no carrinho e troca a imagem em destaque.
  */
-export function CompraProduto({ produto }: { produto: Produto }) {
+export function CompraProduto({
+  produto,
+  categoriaNome,
+}: {
+  produto: Produto;
+  categoriaNome: string;
+}) {
   const { adicionar } = useCarrinho();
   const [imagemAtiva, setImagemAtiva] = useState(0);
-  const [acabamento, setAcabamento] = useState(produto.acabamentos[0]);
+  const [acabamento, setAcabamento] = useState(produto.acabamentos[0] ?? "");
   const [quantidade, setQuantidade] = useState(1);
   const [adicionado, setAdicionado] = useState(false);
 
@@ -35,35 +42,41 @@ export function CompraProduto({ produto }: { produto: Produto }) {
   const fundo = produto.fundoCard
     ? { backgroundColor: produto.fundoCard }
     : undefined;
+  const aVenda = temPreco(produto.preco);
 
   function aoAdicionar() {
+    if (!aVenda || !acabamento) return;
     adicionar(produto.slug, acabamento, quantidade);
     adicionarAoCarrinho(itemDoProduto(produto, quantidade, acabamento));
     setAdicionado(true);
     window.setTimeout(() => setAdicionado(false), 2500);
   }
 
+  const medidas = [
+    produto.medidas.altura,
+    produto.medidas.largura,
+    produto.medidas.profundidade > 0 ? produto.medidas.profundidade : null,
+  ]
+    .filter((n) => n !== null)
+    .join(" × ");
+
   return (
-    <div className="grid gap-10 lg:grid-cols-2">
-      {/* Galeria */}
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14">
       <div>
-        <div
-          className="relative aspect-square overflow-hidden rounded-xl border border-ouro/15 bg-carvao"
-          style={fundo}
-        >
-          {!produto.fundoCard && <div className="halo-ouro absolute inset-0" />}
-          {/* Peça ainda sem foto não pode quebrar a página. */}
+        <div className="bg-noite" style={fundo}>
+          {/*
+            img nativo, não o componente do Next: as fotos misturam pôster
+            vertical e estúdio quadrado. Uma caixa de proporção fixa cortava
+            ou deixava tarjas. Aqui a imagem inteira define a altura.
+          */}
           {produto.imagens[imagemAtiva] ? (
-            <Image
+            <img
               src={produto.imagens[imagemAtiva]}
               alt={produto.nome}
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-contain"
-              priority
+              className="block h-auto w-full"
             />
           ) : (
-            <div className="absolute inset-0 flex items-center justify-center text-sm text-creme-fraco/50">
+            <div className="flex aspect-square items-center justify-center text-sm text-marfim/50">
               foto em breve
             </div>
           )}
@@ -79,18 +92,18 @@ export function CompraProduto({ produto }: { produto: Produto }) {
                 aria-label={`Foto ${i + 1} de ${produto.nome}`}
                 aria-current={i === imagemAtiva}
                 style={fundo}
-                className={`relative h-20 w-20 overflow-hidden rounded-lg border bg-carvao transition-colors ${
+                className={`relative h-20 w-20 overflow-hidden border bg-noite transition-colors ${
                   i === imagemAtiva
-                    ? "border-ouro"
-                    : "border-ouro/15 hover:border-ouro/50"
+                    ? "border-liturgico"
+                    : "border-transparent hover:border-pergaminho"
                 }`}
               >
                 <Image
-                  src={img.replace(/\.webp$/, "-card.webp")}
+                  src={imagemCard(img)}
                   alt=""
                   fill
                   sizes="80px"
-                  className="object-contain"
+                  className="object-contain p-1"
                 />
               </button>
             ))}
@@ -98,44 +111,43 @@ export function CompraProduto({ produto }: { produto: Produto }) {
         )}
       </div>
 
-      {/* Compra */}
-      <div>
-        <h1 className="font-display text-4xl leading-tight text-creme">
+      <div className="lg:pt-2">
+        <p className="rotulo text-liturgico-escuro">{categoriaNome}</p>
+        <h1 className="mt-3 font-display text-[2.6rem] leading-[1.05] text-tinta sm:text-5xl">
           {produto.nome}
         </h1>
 
-        <p className="mt-4 text-3xl text-ouro-claro">
-          {formatarPreco(produto.preco)}
+        <p className="mt-5 text-3xl font-medium tabular-nums text-tinta">
+          {aVenda ? (
+            formatarPreco(produto.preco)
+          ) : (
+            <span className="rotulo text-liturgico-escuro">Sob consulta</span>
+          )}
         </p>
-        <p className="mt-1 text-sm text-creme-fraco">
-          em até {LOJA.parcelasMax}x sem juros no cartão · Pix com desconto no
-          checkout
-        </p>
+        {aVenda && (
+          <p className="mt-2 text-sm text-tinta-fraca">
+            Pix ou cartão em até {LOJA.parcelasMax}x sem juros
+          </p>
+        )}
 
         <div className="my-7 filete-ouro" />
 
-        <div className="space-y-4 text-[15px] leading-relaxed text-creme-suave">
-          {produto.descricao.map((p) => (
-            <p key={p.slice(0, 32)}>{p}</p>
-          ))}
-        </div>
-
         {/*
-          Quase toda peça tem UM acabamento só: as cores (mármore, dourado,
-          vermelho) são como ela foi feita, não opções de escolha. Nesse caso
-          a gente informa, não pergunta. Os botões só aparecem na peça que
-          realmente é produzida em mais de uma versão.
+          Quase toda peça tem UM acabamento só: as cores são como ela foi
+          feita, não opções de escolha. Nesse caso a gente informa, não
+          pergunta. Os botões só aparecem na peça produzida em mais de uma
+          versão.
         */}
         {produto.acabamentos.length === 1 ? (
-          <p className="mt-8 text-sm text-creme-suave">
-            <span className="uppercase tracking-widest text-ouro-claro">
-              Acabamento
-            </span>{" "}
-            · {produto.acabamentos[0]}
+          <p className="text-sm text-tinta-suave">
+            <span className="rotulo text-liturgico-escuro">Acabamento</span>
+            <span className="mt-2 block text-base text-tinta">
+              {produto.acabamentos[0]}
+            </span>
           </p>
-        ) : (
-          <fieldset className="mt-8">
-            <legend className="mb-3 text-sm uppercase tracking-widest text-ouro-claro">
+        ) : produto.acabamentos.length > 1 ? (
+          <fieldset>
+            <legend className="rotulo mb-3 text-liturgico-escuro">
               Escolha o acabamento
             </legend>
             <div className="flex flex-wrap gap-2">
@@ -145,10 +157,10 @@ export function CompraProduto({ produto }: { produto: Produto }) {
                   type="button"
                   onClick={() => setAcabamento(a)}
                   aria-pressed={a === acabamento}
-                  className={`rounded-full border px-4 py-2 text-sm transition-colors ${
+                  className={`border px-4 py-2 text-sm transition-colors ${
                     a === acabamento
-                      ? "border-ouro bg-ouro/10 text-ouro-claro"
-                      : "border-ouro/25 text-creme-suave hover:border-ouro/60"
+                      ? "border-noite bg-noite text-marfim"
+                      : "border-pergaminho text-tinta-suave hover:border-liturgico"
                   }`}
                 >
                   {a}
@@ -156,44 +168,53 @@ export function CompraProduto({ produto }: { produto: Produto }) {
               ))}
             </div>
           </fieldset>
-        )}
+        ) : null}
 
-        <div className="mt-8 flex flex-wrap items-center gap-4">
-          <div className="flex items-center rounded-full border border-ouro/25">
-            <button
-              type="button"
-              onClick={() => setQuantidade((q) => Math.max(1, q - 1))}
-              className="px-4 py-2 text-lg text-creme-suave hover:text-ouro-claro"
-              aria-label="Diminuir quantidade"
-            >
-              −
-            </button>
-            <span className="w-10 text-center text-creme" aria-live="polite">
-              {quantidade}
-            </span>
-            <button
-              type="button"
-              onClick={() => setQuantidade((q) => Math.min(99, q + 1))}
-              className="px-4 py-2 text-lg text-creme-suave hover:text-ouro-claro"
-              aria-label="Aumentar quantidade"
-            >
-              +
+        {aVenda ? (
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex items-center border border-pergaminho">
+              <button
+                type="button"
+                onClick={() => setQuantidade((q) => Math.max(1, q - 1))}
+                className="px-4 py-3 text-lg text-tinta-suave hover:text-tinta"
+                aria-label="Diminuir quantidade"
+              >
+                −
+              </button>
+              <span className="w-10 text-center text-tinta" aria-live="polite">
+                {quantidade}
+              </span>
+              <button
+                type="button"
+                onClick={() => setQuantidade((q) => Math.min(99, q + 1))}
+                className="px-4 py-3 text-lg text-tinta-suave hover:text-tinta"
+                aria-label="Aumentar quantidade"
+              >
+                +
+              </button>
+            </div>
+
+            <button type="button" onClick={aoAdicionar} className="btn btn-solene sm:flex-1">
+              Adicionar ao carrinho
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={aoAdicionar}
-            className="flex-1 rounded-full bg-ouro px-8 py-3 text-sm font-medium tracking-wide text-preto transition-colors hover:bg-ouro-claro sm:flex-none"
+        ) : (
+          <a
+            href={linkWhatsApp(
+              `Olá! Gostaria de saber o valor e o prazo da peça ${produto.nome}.`,
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-solene mt-8"
           >
-            Adicionar ao carrinho
-          </button>
-        </div>
+            Consultar no WhatsApp
+          </a>
+        )}
 
-        <p className="mt-3 h-5 text-sm text-ouro-claro" aria-live="polite">
+        <p className="mt-3 h-5 text-sm text-liturgico-escuro" aria-live="polite">
           {adicionado && (
             <>
-              Adicionado!{" "}
+              Adicionada ao carrinho.{" "}
               <Link href="/carrinho" className="underline underline-offset-4">
                 Ver carrinho
               </Link>
@@ -201,27 +222,39 @@ export function CompraProduto({ produto }: { produto: Produto }) {
           )}
         </p>
 
-        <dl className="mt-8 space-y-2 border-t border-ouro/15 pt-6 text-sm">
-          <div className="flex gap-2">
-            <dt className="text-creme-fraco">Medidas aproximadas:</dt>
-            {/*
-              Nem toda peça tem profundidade medida — mostrar "× 0 cm" faria
-              a peça parecer plana. Sem o valor, exibe só altura × largura.
-            */}
-            <dd className="text-creme-suave">
-              {produto.medidas.altura} × {produto.medidas.largura}
-              {produto.medidas.profundidade > 0 &&
-                ` × ${produto.medidas.profundidade}`}{" "}
-              cm
-            </dd>
+        <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-tinta-suave">
+          {produto.descricao.map((p) => (
+            <p key={p.slice(0, 40)}>{p}</p>
+          ))}
+        </div>
+
+        <dl className="mt-8 grid gap-4 border-t border-pergaminho pt-6 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="rotulo text-tinta-fraca">Medidas</dt>
+            <dd className="mt-1 text-tinta">{medidas} cm</dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="text-creme-fraco">Produção:</dt>
-            <dd className="text-creme-suave">
-              {produto.prazoProducao} dias úteis (peça feita sob encomenda)
+          <div>
+            <dt className="rotulo text-tinta-fraca">Produção</dt>
+            <dd className="mt-1 text-tinta">
+              {produto.prazoProducao} dias úteis, sob encomenda
             </dd>
           </div>
         </dl>
+
+        <p className="mt-6 text-sm text-tinta-fraca">
+          {LOJA.cidade}. Dúvida sobre a peça?{" "}
+          <a
+            href={linkWhatsApp(
+              `Olá! Tenho uma dúvida sobre a peça ${produto.nome}.`,
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-liturgico-escuro underline underline-offset-4"
+          >
+            Fale no WhatsApp
+          </a>
+          .
+        </p>
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Cormorant_Garamond, Source_Sans_3 } from "next/font/google";
 import { CarrinhoProvider } from "@/lib/carrinho";
-import { listarProdutos } from "@/lib/catalogo";
+import { listarCategorias, listarProdutos } from "@/lib/catalogo";
 import { Cabecalho } from "@/components/Cabecalho";
 import { BarraPainel } from "@/components/BarraPainel";
 import { Rodape } from "@/components/Rodape";
@@ -12,26 +12,28 @@ import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
   variable: "--font-cormorant",
   display: "swap",
 });
 
-const inter = Inter({
+const sourceSans = Source_Sans_3({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600"],
+  variable: "--font-source",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(LOJA.url),
   title: {
-    default: `${LOJA.nome} — Arte sacra impressa em 3D`,
+    default: `${LOJA.nome} — Arte sacra acabada à mão`,
     template: `%s · ${LOJA.nome}`,
   },
   description: LOJA.descricao,
   openGraph: {
-    title: `${LOJA.nome} — Arte sacra impressa em 3D`,
+    title: `${LOJA.nome} — Arte sacra acabada à mão`,
     description: LOJA.descricao,
     type: "website",
     locale: "pt_BR",
@@ -56,18 +58,25 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   // O carrinho roda no browser e precisa dos preços atuais para somar.
   // Buscamos aqui, no servidor, e passamos por prop.
-  const catalogo = await listarProdutos();
+  const [catalogo, categorias] = await Promise.all([
+    listarProdutos(),
+    listarCategorias(),
+  ]);
+  const navCategorias = Object.entries(categorias).map(([slug, c]) => ({
+    href: `/loja/${slug}`,
+    rotulo: c.nome,
+  }));
 
   return (
-    <html lang="pt-BR" className={`${cormorant.variable} ${inter.variable}`}>
-      <body className="min-h-screen flex flex-col">
+    <html lang="pt-BR" className={`${cormorant.variable} ${sourceSans.variable}`}>
+      <body className="flex min-h-screen flex-col">
         {/* Antes do conteúdo: assim o page_view sai antes do view_item. */}
         <Rastreamento />
         <CarrinhoProvider catalogo={catalogo}>
           <BarraPainel />
-          <Cabecalho />
-          <main className="flex-1">{children}</main>
-          <Rodape />
+          <Cabecalho categorias={navCategorias} />
+          <main className="flex flex-1 flex-col">{children}</main>
+          <Rodape categorias={navCategorias} />
         </CarrinhoProvider>
 
         {ID_GTAG && (

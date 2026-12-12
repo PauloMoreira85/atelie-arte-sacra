@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCarrinho } from "@/lib/carrinho";
-import { formatarPreco } from "@/data/produtos";
+import { formatarPreco, temPreco } from "@/data/produtos";
+import { imagemCard } from "@/components/CardProduto";
 import { LOJA, linkWhatsApp } from "@/data/loja";
 import { CalculadoraFrete } from "@/components/CalculadoraFrete";
 import {
@@ -80,6 +81,13 @@ export function CarrinhoCliente() {
   async function finalizar(evento: React.FormEvent) {
     evento.preventDefault();
 
+    if (linhas.some((l) => !temPreco(l.produto.preco))) {
+      setErro(
+        "Há uma peça sob consulta no carrinho. Combine o valor pelo WhatsApp antes de pagar.",
+      );
+      return;
+    }
+
     if (precisaCalcularFrete) {
       setErro("Calcule o frete antes de finalizar o pedido.");
       return;
@@ -147,7 +155,7 @@ export function CarrinhoCliente() {
   if (!carregado) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-        <p className="text-creme-fraco">Carregando…</p>
+        <p className="text-tinta-fraca">Carregando…</p>
       </div>
     );
   }
@@ -155,19 +163,16 @@ export function CarrinhoCliente() {
   if (linhas.length === 0) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6">
-        <h1 className="font-display text-4xl text-creme">
+        <h1 className="font-display text-5xl text-tinta">
           Seu carrinho está vazio
         </h1>
         {statusRetorno === "cancelado" && (
-          <p className="mt-4 text-creme-suave">
+          <p className="mt-4 text-tinta-suave">
             O pagamento foi cancelado. Você pode montar o pedido de novo quando
             quiser.
           </p>
         )}
-        <Link
-          href="/loja"
-          className="mt-8 inline-block rounded-full bg-ouro px-8 py-3 text-sm font-medium text-preto transition-colors hover:bg-ouro-claro"
-        >
+        <Link href="/loja" className="btn btn-solene mt-8">
           Ver as peças
         </Link>
       </div>
@@ -187,16 +192,17 @@ export function CarrinhoCliente() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <h1 className="mb-10 font-display text-4xl text-creme">Seu carrinho</h1>
+      <p className="rotulo text-liturgico-escuro">Pedido</p>
+      <h1 className="mt-3 mb-10 font-display text-5xl text-tinta">Seu carrinho</h1>
 
       {statusRetorno === "expirado" && (
-        <p className="mb-8 rounded-lg border border-ouro/30 bg-ouro/5 p-4 text-sm text-creme-suave">
+        <p className="mb-8 border border-pergaminho bg-alabastro p-4 text-sm text-tinta-suave">
           O prazo do pagamento anterior expirou. Seus itens continuam aqui —
           é só finalizar de novo.
         </p>
       )}
       {statusRetorno === "cancelado" && (
-        <p className="mb-8 rounded-lg border border-ouro/30 bg-ouro/5 p-4 text-sm text-creme-suave">
+        <p className="mb-8 border border-pergaminho bg-alabastro p-4 text-sm text-tinta-suave">
           Pagamento cancelado. Seus itens continuam no carrinho.
         </p>
       )}
@@ -207,35 +213,34 @@ export function CarrinhoCliente() {
           {linhas.map((linha) => (
             <li
               key={`${linha.slug}-${linha.acabamento}`}
-              className="flex gap-4 rounded-xl border border-ouro/15 bg-carvao p-4"
+              className="flex gap-4 border border-pergaminho bg-marfim-puro p-4"
             >
               <Link
                 href={`/produto/${linha.slug}`}
-                className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-preto"
+                className="relative h-24 w-24 shrink-0 overflow-hidden bg-noite"
               >
-                <Image
-                  src={linha.produto.imagens[0].replace(
-                    /\.webp$/,
-                    "-card.webp",
-                  )}
-                  alt={linha.produto.nome}
-                  fill
-                  sizes="96px"
-                  className="object-contain"
-                />
+                {linha.produto.imagens[0] && (
+                  <Image
+                    src={imagemCard(linha.produto.imagens[0])}
+                    alt={linha.produto.nome}
+                    fill
+                    sizes="96px"
+                    className="object-contain p-1"
+                  />
+                )}
               </Link>
 
-              <div className="flex flex-1 flex-col">
+              <div className="flex min-w-0 flex-1 flex-col">
                 <Link
                   href={`/produto/${linha.slug}`}
-                  className="font-display text-xl text-creme hover:text-ouro-claro"
+                  className="font-display text-2xl leading-tight text-tinta hover:text-liturgico-escuro"
                 >
                   {linha.produto.nome}
                 </Link>
-                <p className="text-sm text-creme-fraco">{linha.acabamento}</p>
+                <p className="text-sm text-tinta-fraca">{linha.acabamento}</p>
 
                 <div className="mt-auto flex flex-wrap items-center gap-4 pt-3">
-                  <div className="flex items-center rounded-full border border-ouro/25">
+                  <div className="flex items-center border border-pergaminho">
                     <button
                       type="button"
                       onClick={() =>
@@ -245,12 +250,12 @@ export function CarrinhoCliente() {
                           linha.quantidade - 1,
                         )
                       }
-                      className="px-3 py-1 text-creme-suave hover:text-ouro-claro"
+                      className="px-3 py-1 text-tinta-suave hover:text-tinta"
                       aria-label={`Diminuir ${linha.produto.nome}`}
                     >
                       −
                     </button>
-                    <span className="w-8 text-center text-sm text-creme">
+                    <span className="w-8 text-center text-sm text-tinta">
                       {linha.quantidade}
                     </span>
                     <button
@@ -262,7 +267,7 @@ export function CarrinhoCliente() {
                           linha.quantidade + 1,
                         )
                       }
-                      className="px-3 py-1 text-creme-suave hover:text-ouro-claro"
+                      className="px-3 py-1 text-tinta-suave hover:text-tinta"
                       aria-label={`Aumentar ${linha.produto.nome}`}
                     >
                       +
@@ -272,13 +277,15 @@ export function CarrinhoCliente() {
                   <button
                     type="button"
                     onClick={() => remover(linha.slug, linha.acabamento)}
-                    className="text-xs text-creme-fraco underline underline-offset-4 hover:text-ouro-claro"
+                    className="text-xs text-tinta-fraca underline underline-offset-4 hover:text-liturgico-escuro"
                   >
                     Remover
                   </button>
 
-                  <span className="ml-auto text-ouro-claro">
-                    {formatarPreco(linha.subtotal)}
+                  <span className="ml-auto font-medium tabular-nums text-tinta">
+                    {temPreco(linha.produto.preco)
+                      ? formatarPreco(linha.subtotal)
+                      : "Sob consulta"}
                   </span>
                 </div>
               </div>
@@ -287,16 +294,16 @@ export function CarrinhoCliente() {
         </ul>
 
         {/* Resumo + dados */}
-        <aside className="h-fit rounded-xl border border-ouro/20 bg-carvao p-6">
-          <h2 className="font-display text-2xl text-creme">Resumo</h2>
+        <aside className="h-fit border border-pergaminho bg-marfim-puro p-6">
+          <h2 className="font-display text-3xl text-tinta">Resumo</h2>
 
           <dl className="mt-5 space-y-2 text-sm">
-            <div className="flex justify-between">
-              <dt className="text-creme-fraco">Subtotal</dt>
-              <dd className="text-creme-suave">{formatarPreco(subtotal)}</dd>
+            <div className="flex justify-between gap-4">
+              <dt className="text-tinta-fraca">Subtotal</dt>
+              <dd className="tabular-nums text-tinta">{formatarPreco(subtotal)}</dd>
             </div>
-            <div className="flex justify-between">
-              <dt className="text-creme-fraco">
+            <div className="flex justify-between gap-4">
+              <dt className="text-tinta-fraca">
                 Frete
                 {freteEscolhido && frete > 0 && (
                   <span className="block text-xs">
@@ -306,7 +313,7 @@ export function CarrinhoCliente() {
                   </span>
                 )}
               </dt>
-              <dd className="text-creme-suave">
+              <dd className="text-tinta">
                 {precisaCalcularFrete
                   ? "calcule abaixo"
                   : frete === 0
@@ -317,7 +324,7 @@ export function CarrinhoCliente() {
           </dl>
 
           {frete > 0 && (
-            <p className="mt-3 text-xs text-creme-fraco">
+            <p className="mt-3 text-xs text-tinta-fraca">
               Faltam {formatarPreco(LOJA.freteGratisAcima - subtotal)} para o
               frete grátis.
             </p>
@@ -330,16 +337,17 @@ export function CarrinhoCliente() {
           <div className="my-5 filete-ouro" />
 
           <div className="flex items-baseline justify-between">
-            <span className="text-creme">Total</span>
-            <span className="text-2xl text-ouro-claro">
-              {precisaCalcularFrete ? "—" : formatarPreco(total)}
+            <span className="text-tinta">Total</span>
+            <span className="text-2xl font-medium tabular-nums text-tinta">
+              {precisaCalcularFrete ||
+              linhas.some((l) => !temPreco(l.produto.preco))
+                ? "—"
+                : formatarPreco(total)}
             </span>
           </div>
 
           <form onSubmit={finalizar} className="mt-7 space-y-3">
-            <p className="text-sm uppercase tracking-widest text-ouro-claro">
-              Seus dados
-            </p>
+            <p className="rotulo text-liturgico-escuro">Seus dados</p>
 
             <Campo
               rotulo="Nome completo"
@@ -369,14 +377,14 @@ export function CarrinhoCliente() {
               placeholder="000.000.000-00"
             />
 
-            <p className="pt-1 text-xs leading-relaxed text-creme-fraco">
+            <p className="pt-1 text-xs leading-relaxed text-tinta-fraca">
               O endereço de entrega é pedido na etapa seguinte, na página segura
               de pagamento.
             </p>
 
             {erro && (
               <p
-                className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200"
+                className="border border-red-800/25 bg-red-50 p-3 text-sm text-red-900"
                 role="alert"
               >
                 {erro}
@@ -385,19 +393,25 @@ export function CarrinhoCliente() {
 
             <button
               type="submit"
-              disabled={enviando || precisaCalcularFrete}
-              className="w-full rounded-full bg-ouro px-6 py-3 text-sm font-medium text-preto transition-colors hover:bg-ouro-claro disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={
+                enviando ||
+                precisaCalcularFrete ||
+                linhas.some((l) => !temPreco(l.produto.preco))
+              }
+              className="btn btn-solene w-full"
             >
               {enviando
                 ? "Abrindo pagamento…"
-                : precisaCalcularFrete
-                  ? "Calcule o frete acima"
-                  : "Ir para o pagamento"}
+                : linhas.some((l) => !temPreco(l.produto.preco))
+                  ? "Peça sob consulta"
+                  : precisaCalcularFrete
+                    ? "Calcule o frete acima"
+                    : "Ir para o pagamento"}
             </button>
           </form>
 
-          <p className="mt-4 text-center text-xs text-creme-fraco">
-            Pix ou cartão em até {LOJA.parcelasMax}x.
+          <p className="mt-4 text-center text-xs text-tinta-fraca">
+            Pix ou cartão em até {LOJA.parcelasMax}x sem juros.
           </p>
 
           <div className="my-5 filete-ouro" />
@@ -406,7 +420,7 @@ export function CarrinhoCliente() {
             href={linkWhatsApp(resumoWhatsApp)}
             target="_blank"
             rel="noopener noreferrer"
-            className="block rounded-full border border-ouro/35 px-6 py-3 text-center text-sm text-creme transition-colors hover:border-ouro hover:text-ouro-claro"
+            className="btn btn-linha w-full"
           >
             Prefiro fechar pelo WhatsApp
           </a>
@@ -433,7 +447,7 @@ function Campo({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs text-creme-fraco">{rotulo}</span>
+      <span className="mb-1 block text-xs text-tinta-fraca">{rotulo}</span>
       <input
         type={tipo}
         value={valor}
@@ -441,7 +455,7 @@ function Campo({
         required
         autoComplete={autoComplete}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-ouro/25 bg-preto px-3 py-2 text-sm text-creme placeholder:text-creme-fraco/60 focus:border-ouro focus:outline-none"
+        className="campo"
       />
     </label>
   );

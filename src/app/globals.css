@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 /*
-  Tema escuro. As artes dos produtos são feitas em fundo preto com a logo
-  dourada embutida, então o site acompanha: a peça e a marca flutuam sem
-  moldura visível, como numa vitrine de joalheria.
+  Experiência pública: marfim e alabastro, com carvão/obsidiana nas
+  aberturas e dourado litúrgico só nos acentos. Os tokens escuros
+  (preto, carvão, creme, ouro) continuam para o painel, que não mudou
+  de função — só fica isolado num bloco escuro.
 */
 @theme {
   --color-preto: #000000;
@@ -19,50 +20,170 @@
   --color-creme-suave: #cdc4b4;
   --color-creme-fraco: #8e8577;
 
+  --color-marfim: #f3eee6;
+  --color-marfim-puro: #faf7f2;
+  --color-alabastro: #e8e0d2;
+  --color-pergaminho: #d5cbb8;
+
+  --color-tinta: #1c1714;
+  --color-tinta-suave: #5c5348;
+  --color-tinta-fraca: #8a7d6c;
+
+  --color-liturgico: #8d6840;
+  --color-liturgico-escuro: #6a4b2a;
+
+  --color-noite: #12100e;
+  --color-noite-suave: #1c1916;
+
   --font-display: var(--font-cormorant), Georgia, "Times New Roman", serif;
-  --font-corpo: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-corpo: var(--font-source), system-ui, -apple-system, sans-serif;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--color-preto);
-  color: var(--color-creme);
+  background: var(--color-marfim);
+  color: var(--color-tinta);
   font-family: var(--font-corpo);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, h4 {
+h1,
+h2,
+h3,
+h4 {
   font-family: var(--font-display);
-  font-weight: 300;
-  letter-spacing: -0.01em;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
-/* Filete dourado entre seções, igual ao traço da logo. */
+.rotulo {
+  font-family: var(--font-corpo);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3rem;
+  padding: 0.8rem 1.45rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+.btn-solene {
+  background: var(--color-noite);
+  color: var(--color-marfim);
+}
+
+.btn-solene:hover {
+  background: #2a241e;
+}
+
+.btn-claro {
+  background: var(--color-marfim);
+  color: var(--color-noite);
+}
+
+.btn-claro:hover {
+  background: #fff;
+}
+
+.btn-linha {
+  border: 1px solid color-mix(in srgb, var(--color-tinta) 28%, transparent);
+  background: transparent;
+  color: var(--color-tinta);
+}
+
+.btn-linha:hover {
+  border-color: var(--color-liturgico-escuro);
+  color: var(--color-liturgico-escuro);
+}
+
+.btn-linha-claro {
+  border: 1px solid color-mix(in srgb, var(--color-marfim) 42%, transparent);
+  background: transparent;
+  color: var(--color-marfim);
+}
+
+.btn-linha-claro:hover {
+  border-color: var(--color-marfim);
+  background: color-mix(in srgb, var(--color-marfim) 8%, transparent);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.campo {
+  width: 100%;
+  border: 1px solid var(--color-pergaminho);
+  background: var(--color-marfim-puro);
+  color: var(--color-tinta);
+  padding: 0.7rem 0.85rem;
+  font-size: 0.95rem;
+}
+
+.campo::placeholder {
+  color: var(--color-tinta-fraca);
+}
+
+.campo:focus {
+  outline: none;
+  border-color: var(--color-liturgico);
+}
+
+/* Filete dourado entre seções, no traço da marca. */
 .filete-ouro {
   height: 1px;
   background: linear-gradient(
     to right,
     transparent,
-    var(--color-ouro) 20%,
-    var(--color-ouro) 80%,
+    var(--color-liturgico) 18%,
+    var(--color-liturgico) 82%,
     transparent
   );
-  opacity: 0.4;
+  opacity: 0.55;
 }
 
-/* Brilho quente atrás da peça em destaque. */
-.halo-ouro {
-  background: radial-gradient(
-    ellipse at center,
-    color-mix(in srgb, var(--color-ouro) 13%, transparent) 0%,
-    transparent 68%
-  );
+.faixa-rolavel {
+  scrollbar-width: none;
+}
+
+.faixa-rolavel::-webkit-scrollbar {
+  display: none;
+}
+
+.tema-painel {
+  color-scheme: dark;
+  background: var(--color-preto);
+  color: var(--color-creme);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {
@@ -74,11 +195,11 @@ h1, h2, h3, h4 {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-ouro) 32%, transparent);
-  color: var(--color-creme);
+  background: #e4d3b0;
+  color: var(--color-tinta);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-ouro);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-liturgico);
+  outline-offset: 3px;
 }

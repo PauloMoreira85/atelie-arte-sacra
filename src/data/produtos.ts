@@ -235,3 +235,10 @@ export const formatarPreco = (centavos: number) =>
     style: "currency",
     currency: "BRL",
   });
+
+/**
+ * Peça sem preço (zero ou valor inválido) fica sob consulta.
+ * Não entra no checkout: um valor zerado viraria pedido grátis.
+ */
+export const temPreco = (centavos: number) =>
+  Number.isFinite(centavos) && centavos > 0;

@@ -43,22 +43,22 @@ export function BarraPainel() {
   if (!nome) return null;
 
   return (
-    <div className="border-b border-ouro/20 bg-ouro/10">
+    <div className="border-b border-pergaminho bg-alabastro">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-xs sm:px-6">
-        <span className="text-creme-suave">
-          Logado como <strong className="text-ouro-claro">{nome}</strong>
+        <span className="text-tinta-suave">
+          Logado como <strong className="text-tinta">{nome}</strong>
         </span>
 
         <Link
           href="/painel"
-          className="text-creme-suave underline underline-offset-4 transition-colors hover:text-ouro-claro"
+          className="text-tinta-suave underline underline-offset-4 transition-colors hover:text-liturgico-escuro"
         >
           ir para o painel
         </Link>
 
         <a
           href="/painel/sair"
-          className="ml-auto text-creme-fraco underline underline-offset-4 transition-colors hover:text-ouro-claro"
+          className="ml-auto text-tinta-fraca underline underline-offset-4 transition-colors hover:text-liturgico-escuro"
         >
           sair
         </a>
