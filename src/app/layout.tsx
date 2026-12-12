@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Cormorant_Garamond, Source_Sans_3 } from "next/font/google";
+import { Cinzel, Cormorant_Garamond, Source_Sans_3 } from "next/font/google";
 import { CarrinhoProvider } from "@/lib/carrinho";
 import { listarCategorias, listarProdutos } from "@/lib/catalogo";
 import { Cabecalho } from "@/components/Cabecalho";
@@ -15,6 +15,13 @@ const cormorant = Cormorant_Garamond({
   weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-cormorant",
+  display: "swap",
+});
+
+const cinzel = Cinzel({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-cinzel",
   display: "swap",
 });
 
@@ -68,7 +75,10 @@ export default async function RootLayout({
   }));
 
   return (
-    <html lang="pt-BR" className={`${cormorant.variable} ${sourceSans.variable}`}>
+    <html
+      lang="pt-BR"
+      className={`${cormorant.variable} ${cinzel.variable} ${sourceSans.variable}`}
+    >
       <body className="flex min-h-screen flex-col">
         {/* Antes do conteúdo: assim o page_view sai antes do view_item. */}
         <Rastreamento />

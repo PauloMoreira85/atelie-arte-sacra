@@ -12,6 +12,7 @@ import {
   itemDoProduto,
   verItem,
 } from "@/lib/rastreamento";
+import { Moldura } from "@/components/Ornamento";
 
 /**
  * Galeria + quantidade + adicionar ao carrinho.
@@ -63,7 +64,8 @@ export function CompraProduto({
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14">
       <div>
-        <div className="bg-noite" style={fundo}>
+        <Moldura>
+        <div style={fundo}>
           {/*
             img nativo, não o componente do Next: as fotos misturam pôster
             vertical e estúdio quadrado. Uma caixa de proporção fixa cortava
@@ -76,11 +78,12 @@ export function CompraProduto({
               className="block h-auto w-full"
             />
           ) : (
-            <div className="flex aspect-square items-center justify-center text-sm text-marfim/50">
+            <div className="flex aspect-square items-center justify-center text-sm text-tinta-fraca">
               foto em breve
             </div>
           )}
         </div>
+        </Moldura>
 
         {produto.imagens.length > 1 && (
           <div className="mt-3 flex gap-3">
@@ -92,7 +95,7 @@ export function CompraProduto({
                 aria-label={`Foto ${i + 1} de ${produto.nome}`}
                 aria-current={i === imagemAtiva}
                 style={fundo}
-                className={`relative h-20 w-20 overflow-hidden border bg-noite transition-colors ${
+                className={`relative h-20 w-20 overflow-hidden border bg-[#f6f0e6] transition-colors ${
                   i === imagemAtiva
                     ? "border-liturgico"
                     : "border-transparent hover:border-pergaminho"
@@ -240,6 +243,19 @@ export function CompraProduto({
             </dd>
           </div>
         </dl>
+
+        <ul className="mt-8 grid gap-3 text-sm text-tinta-suave sm:grid-cols-3">
+          {[
+            ["Feita à mão", "Acabamento conferido peça por peça."],
+            ["Embalagem segura", "Protegida para a viagem."],
+            ["WhatsApp", "Atendimento direto do ateliê."],
+          ].map(([titulo, texto]) => (
+            <li key={titulo} className="border border-[#e0d0b8] bg-[#fffdf8]/80 px-3 py-3">
+              <p className="rotulo text-[0.58rem] text-vinho">{titulo}</p>
+              <p className="mt-1 leading-snug">{texto}</p>
+            </li>
+          ))}
+        </ul>
 
         <p className="mt-6 text-sm text-tinta-fraca">
           {LOJA.cidade}. Dúvida sobre a peça?{" "}

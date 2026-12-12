@@ -3,21 +3,21 @@ export function Estrela({ className }: { className?: string }) {
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       <path
         fill="currentColor"
-        d="M12 0.6 13.15 10.85 23.4 12 13.15 13.15 12 23.4 10.85 13.15 0.6 12 10.85 10.85 Z"
+        d="M12 0.8 13.05 10.95 23.2 12 13.05 13.05 12 23.2 10.95 13.05 0.8 12 10.95 10.95 Z"
       />
     </svg>
   );
 }
 
 export function Divisor({ claro = false }: { claro?: boolean }) {
-  const linha = claro ? "bg-marfim/35" : "bg-liturgico/45";
-  const estrela = claro ? "text-marfim/80" : "text-liturgico";
+  const linha = claro ? "from-transparent via-[#d5b16a] to-transparent" : "from-transparent via-[#b68938] to-transparent";
+  const estrela = claro ? "text-[#d5b16a]" : "text-[#8c6523]";
 
   return (
     <div className="flex items-center gap-4" aria-hidden="true">
-      <span className={`h-px flex-1 ${linha}`} />
+      <span className={`h-px flex-1 bg-gradient-to-r ${linha}`} />
       <Estrela className={`h-2.5 w-2.5 ${estrela}`} />
-      <span className={`h-px flex-1 ${linha}`} />
+      <span className={`h-px flex-1 bg-gradient-to-r ${linha}`} />
     </div>
   );
 }
@@ -38,13 +38,15 @@ export function TituloSecao({
   return (
     <header className={centro ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
       {rotulo && (
-        <p className={`rotulo ${claro ? "text-marfim/70" : "text-liturgico-escuro"}`}>
-          {rotulo}
-        </p>
+        <div className={centro ? "" : ""}>
+          <p className={`rotulo ${claro ? "text-[#d5b16a]" : "text-vinho"}`}>
+            {rotulo}
+          </p>
+        </div>
       )}
       <h2
-        className={`mt-3 font-display text-[2.6rem] leading-[1.02] font-normal sm:text-5xl ${
-          claro ? "text-marfim" : "text-tinta"
+        className={`mt-3 font-display text-[2.7rem] leading-[1.02] sm:text-5xl ${
+          claro ? "text-[#faf6ee]" : "text-tinta"
         }`}
       >
         {titulo}
@@ -52,12 +54,37 @@ export function TituloSecao({
       {texto && (
         <p
           className={`mt-4 text-base leading-relaxed sm:text-lg ${
-            claro ? "text-marfim/75" : "text-tinta-suave"
+            claro ? "text-[#faf6ee]/78" : "text-tinta-suave"
           }`}
         >
           {texto}
         </p>
       )}
+      <div className={`mt-6 ${centro ? "mx-auto max-w-xs" : "max-w-xs"}`}>
+        <Divisor claro={claro} />
+      </div>
     </header>
+  );
+}
+
+/** Passe-partout de galeria: filete duplo dourado, sem caixa preta. */
+export function Moldura({
+  children,
+  arco = false,
+  nicho = false,
+  className = "",
+}: {
+  children: React.ReactNode;
+  arco?: boolean;
+  /** Interior escuro, para a foto de estúdio funcionar como nicho e não como tarja. */
+  nicho?: boolean;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`moldura ${arco ? "moldura-com-arco" : ""} ${nicho ? "moldura-nicho" : ""} ${className}`}
+    >
+      <div className="moldura-miolo">{children}</div>
+    </div>
   );
 }

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Vitrine } from "@/components/Vitrine";
-import { Divisor, TituloSecao } from "@/components/Ornamento";
+import { Faq } from "@/components/Faq";
+import { Divisor, Moldura, TituloSecao } from "@/components/Ornamento";
 import { listarProdutos, listarCategorias } from "@/lib/catalogo";
 import { formatarPreco, temPreco } from "@/data/produtos";
 import { LOJA, linkWhatsApp } from "@/data/loja";
@@ -14,23 +15,23 @@ const FOTO_CATEGORIA: Record<string, string> = {
 
 const PASSOS = [
   {
-    n: "01",
-    t: "Modelagem",
+    n: "I",
+    t: "Modelagem sacra",
     d: "A peça começa no modelo tridimensional. A dobra do manto, a pena da asa e a coroa de espinhos são ajustados até o relevo sair nítido.",
   },
   {
-    n: "02",
-    t: "Impressão",
+    n: "II",
+    t: "Impressão de precisão",
     d: "A impressão só começa depois do pedido, camada por camada. Não há estoque parado: a encomenda é feita para você.",
   },
   {
-    n: "03",
-    t: "Acabamento",
+    n: "III",
+    t: "Acabamento manual, peça por peça",
     d: "Lixamento, montagem e conferência acontecem na mão. Pequenas variações de acabamento são naturais numa peça de ateliê.",
   },
   {
-    n: "04",
-    t: "Embalagem",
+    n: "IV",
+    t: "Embalagem segura e envio",
     d: "A peça segue protegida e é despachada de Maringá, no Paraná, para qualquer lugar do Brasil.",
   },
 ];
@@ -54,202 +55,117 @@ export default async function Home() {
   const nomeCategoria = (slug: string) =>
     categorias[slug as keyof typeof categorias]?.nome;
 
+  const perguntas = [
+    {
+      pergunta: "Em quanto tempo a peça fica pronta?",
+      resposta:
+        "Cada peça é feita sob encomenda, depois do pedido. O prazo de produção fica entre 4 e 7 dias úteis, conforme a peça, e só então ela segue para o envio.",
+    },
+    {
+      pergunta: "De que material é e como é o acabamento?",
+      resposta:
+        "A peça é modelada e impressa em 3D, camada por camada. O acabamento — lixamento, montagem e conferência — é feito à mão. Por isso pequenas variações são naturais: é o que distingue uma peça de ateliê.",
+    },
+    {
+      pergunta: "Como funcionam as luminárias?",
+      resposta:
+        "As luminárias acompanham base de LED, com alimentação USB. Use apenas a base que vem com a peça: ela não esquenta e foi pensada para permanecer acesa.",
+    },
+    {
+      pergunta: "A embalagem aguenta o envio?",
+      resposta:
+        "Sim. A peça segue protegida, em embalagem dimensionada ao tamanho dela, despachada de Maringá, no Paraná, para qualquer lugar do Brasil.",
+    },
+    {
+      pergunta: "Quais são as formas de pagamento e o frete?",
+      resposta: `Pix ou cartão em até ${LOJA.parcelasMax}x sem juros, na página segura de pagamento. ${LOJA.cidade} para todo o Brasil, com frete grátis em pedidos a partir de ${formatarPreco(LOJA.freteGratisAcima)}.`,
+    },
+  ];
+
   return (
     <>
-      <section className="bg-noite text-marfim">
-        <div className="mx-auto grid max-w-6xl lg:min-h-[calc(100vh-4.5rem)] lg:grid-cols-2">
-          <div className="relative order-1 min-h-[72vw] sm:min-h-[460px] lg:order-2 lg:min-h-full">
-            <Image
-              src="/produtos/sagrado-coracao-jesus-hero.webp"
-              alt="Busto do Sagrado Coração de Jesus, em mármore com detalhes dourados"
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-contain p-6 pb-16 sm:p-12 sm:pb-20"
-              priority
-            />
-            <p className="absolute inset-x-0 bottom-0 px-6 py-4 text-center text-[0.68rem] tracking-[0.18em] text-marfim/60 uppercase">
-              {pecaDoHero ? pecaDoHero.nome : "Busto do Sagrado Coração de Jesus"}
-            </p>
-          </div>
-
-          <div className="order-2 flex flex-col justify-center px-5 py-12 sm:px-8 lg:order-1 lg:px-2 lg:py-20 lg:pr-12">
-            <p className="rotulo text-marfim/60">Maringá · Sob encomenda</p>
-            <h1 className="mt-5 font-display text-[clamp(3.1rem,8vw,5.6rem)] leading-[0.92] font-normal text-marfim">
-              Arte sacra
-              <span className="mt-1 block font-normal italic text-[#e7d7b0]">
-                acabada à mão.
-              </span>
-            </h1>
-            <p className="mt-6 max-w-md text-base leading-relaxed text-marfim/78 sm:text-lg">
-              Bustos, devocionais, porta-terços, crucifixos, presépio, suporte
-              para Bíblia e luminárias com base de LED. Modeladas em 3D e
-              finalizadas peça por peça, em 4 a 7 dias úteis.
-            </p>
-
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <a href="#pecas" className="btn btn-claro">
-                Ver as peças
-              </a>
-              {pecaDoHero ? (
-                <Link href={`/produto/${pecaDoHero.slug}`} className="btn btn-linha-claro">
-                  Ver esta peça
-                </Link>
-              ) : (
-                <a
-                  href={linkWhatsApp(
-                    "Olá! Vim pelo site e gostaria de fazer uma encomenda.",
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-linha-claro"
-                >
-                  Falar no WhatsApp
-                </a>
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-20">
+        <div className="order-2 lg:order-1">
+          <p className="rotulo text-vinho">Maringá · Sob encomenda</p>
+          <h1 className="mt-4 font-display text-[clamp(3.3rem,7vw,5.8rem)] leading-[0.92] text-tinta">
+            Arte sacra
+            <span className="mt-1 block italic text-vinho">acabada à mão.</span>
+          </h1>
+          <p className="mt-6 max-w-md text-base leading-relaxed text-tinta-suave sm:text-lg">
+            Bustos, devocionais, porta-terços, crucifixos, presépio, suporte
+            para Bíblia e luminárias com base de LED. Modeladas em 3D e
+            finalizadas peça por peça, em 4 a 7 dias úteis.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a href="#pecas" className="btn btn-solene">
+              Explorar a coleção
+            </a>
+            <a
+              href={linkWhatsApp(
+                "Olá! Vim pelo site e gostaria de fazer uma encomenda.",
               )}
-            </div>
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-linha"
+            >
+              Encomendar pelo WhatsApp
+            </a>
           </div>
+        </div>
+
+        <div className="order-1 lg:order-2">
+          <Moldura arco nicho>
+            <div className="relative aspect-[4/5]">
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(ellipse at 50% 42%, rgba(213,177,106,0.45), transparent 58%)",
+                }}
+              />
+              <Image
+                src="/produtos/sagrado-coracao-jesus-hero.webp"
+                alt="Busto do Sagrado Coração de Jesus, em mármore com detalhes dourados"
+                fill
+                sizes="(max-width: 1024px) 100vw, 46vw"
+                className="object-contain p-3 sm:p-6"
+                priority
+              />
+            </div>
+          </Moldura>
+          <p className="mt-4 text-center font-[family-name:var(--font-cinzel)] text-[0.62rem] tracking-[0.22em] text-[#8c6523] uppercase">
+            {pecaDoHero ? pecaDoHero.nome : "Busto do Sagrado Coração de Jesus"}
+          </p>
         </div>
       </section>
 
-      <section className="border-b border-pergaminho">
+      <section className="border-y border-[#e0d0b8] bg-[#fffdf8]/55">
         <ul className="mx-auto grid max-w-6xl sm:grid-cols-2 lg:grid-cols-4">
           {[
-            {
-              r: "Sob encomenda",
-              t: "Produção de 4 a 7 dias úteis, conforme a peça.",
-            },
-            {
-              r: "Pagamento",
-              t: `Pix ou cartão em até ${LOJA.parcelasMax}x sem juros.`,
-            },
-            {
-              r: "Envio",
-              t: `${LOJA.cidade} para todo o Brasil.`,
-            },
-            {
-              r: "Atendimento",
-              t: "Direto pelo WhatsApp, do pedido à entrega.",
-            },
-          ].map((item) => (
+            ["Sob encomenda", "Produção de 4 a 7 dias úteis, conforme a peça."],
+            ["Pagamento", `Pix ou cartão em até ${LOJA.parcelasMax}x sem juros.`],
+            ["Envio", `${LOJA.cidade} para todo o Brasil.`],
+            ["Ateliê", "Atendimento direto pelo WhatsApp."],
+          ].map(([rotulo, texto]) => (
             <li
-              key={item.r}
-              className="border-t border-pergaminho px-5 py-6 first:border-t-0 sm:border-t-0 sm:px-6 lg:border-l lg:first:border-l-0"
+              key={rotulo}
+              className="border-t border-[#e0d0b8] px-5 py-6 first:border-t-0 sm:border-t-0 lg:border-l lg:first:border-l-0"
             >
-              <p className="rotulo text-liturgico-escuro">{item.r}</p>
-              <p className="mt-2 text-sm leading-relaxed text-tinta">{item.t}</p>
+              <p className="rotulo text-[#8c6523]">{rotulo}</p>
+              <p className="mt-2 text-sm leading-relaxed text-tinta">{texto}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      {evidencia && (
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
-          <Link href={`/produto/${evidencia.slug}`} className="block bg-noite">
-            {evidencia.imagens[0] && (
-              <img
-                src={evidencia.imagens[0]}
-                alt={evidencia.nome}
-                className="block h-auto w-full"
-              />
-            )}
-          </Link>
-          <div>
-            <p className="rotulo text-liturgico-escuro">Em evidência</p>
-            <h2 className="mt-3 font-display text-4xl leading-tight text-tinta sm:text-5xl">
-              {evidencia.nome}
-            </h2>
-            <p className="mt-2 text-sm text-tinta-fraca">
-              {nomeCategoria(evidencia.categoria)}
-            </p>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-tinta-suave">
-              {evidencia.resumo}
-            </p>
-            <p className="mt-6 text-2xl font-medium tabular-nums text-tinta">
-              {temPreco(evidencia.preco) ? (
-                formatarPreco(evidencia.preco)
-              ) : (
-                <span className="rotulo text-liturgico-escuro">Sob consulta</span>
-              )}
-            </p>
-            <Link
-              href={`/produto/${evidencia.slug}`}
-              className="btn btn-solene mt-8"
-            >
-              Ver a peça
-            </Link>
-          </div>
-        </section>
-      )}
-
-      <section id="pecas" className="scroll-mt-20 border-t border-pergaminho bg-marfim-puro">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
-          <TituloSecao
-            rotulo="A coleção"
-            titulo="Peças para o altar e para a casa"
-            texto="Todas feitas sob encomenda, uma a uma. Escolha pela categoria, pelo nome ou pelo preço."
-          />
-          <div className="mt-12">
-            <Vitrine produtos={produtos} categorias={lista} />
-          </div>
-        </div>
-      </section>
-
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
         <TituloSecao
-          rotulo="O ofício"
-          titulo="Do modelo à embalagem"
-          texto="Cada encomenda percorre o mesmo caminho no ateliê, sem atalho e sem estoque."
+          centro
+          rotulo="As linhas do ateliê"
+          titulo="Três portais para a coleção"
+          texto="Luminárias, bustos e devocionais. Escolha a linha e veja as peças daquela devoção."
         />
-        <ol className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          {PASSOS.map((passo) => (
-            <li key={passo.n} className="border-t border-liturgico/50 pt-6">
-              <span className="font-display text-4xl text-liturgico">{passo.n}</span>
-              <h3 className="mt-4 font-display text-3xl text-tinta">{passo.t}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-tinta-suave">
-                {passo.d}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="bg-noite text-marfim">
-        <div className="mx-auto grid max-w-6xl lg:grid-cols-2">
-          <div className="relative min-h-[80vw] sm:min-h-[520px] lg:min-h-full">
-            <Image
-              src="/produtos/colecao-completa.webp"
-              alt="Prateleira com bustos, imagens, crucifixos, presépio e luminárias do ateliê"
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-contain p-4 sm:p-8"
-            />
-          </div>
-          <div className="flex flex-col justify-center px-5 py-14 sm:px-10 lg:py-20">
-            <TituloSecao
-              claro
-              rotulo="Para presentear e para rezar"
-              titulo="Um cantinho de fé, ou um presente com sentido."
-              texto="As mesmas peças servem ao oratório da casa e à mesa de quem se quer presentear. Luminárias com base de LED, bustos de altar e devocionais de mão."
-            />
-            <ul className="mt-10 space-y-4 text-sm leading-relaxed text-marfim/75">
-              <li>
-                Frete grátis em pedidos a partir de{" "}
-                {formatarPreco(LOJA.freteGratisAcima)}.
-              </li>
-              <li>Pix ou cartão, na página segura de pagamento.</li>
-              <li>{LOJA.cidade}, com entrega para todo o Brasil.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
-        <TituloSecao
-          rotulo="Curadoria"
-          titulo="Presente, oratório, luz"
-          texto="Três caminhos pela coleção, conforme o lugar que a peça vai ocupar."
-        />
-        <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {lista.map((c) => {
             const foto =
               FOTO_CATEGORIA[c.slug] ??
@@ -257,19 +173,21 @@ export default async function Home() {
               "/produtos/colecao-completa.webp";
             return (
               <Link key={c.slug} href={`/loja/${c.slug}`} className="group block">
-                <div className="relative aspect-[4/5] bg-noite">
-                  <Image
-                    src={foto}
-                    alt=""
-                    fill
-                    sizes="(max-width: 640px) 100vw, 33vw"
-                    className="object-contain p-4"
-                  />
-                </div>
-                <h3 className="mt-4 font-display text-3xl text-tinta transition-colors group-hover:text-liturgico-escuro">
+                <Moldura arco>
+                  <div className="relative aspect-[4/5]">
+                    <Image
+                      src={foto}
+                      alt=""
+                      fill
+                      sizes="(max-width: 640px) 100vw, 33vw"
+                      className="object-contain p-3"
+                    />
+                  </div>
+                </Moldura>
+                <h3 className="mt-5 text-center font-display text-3xl text-tinta group-hover:text-vinho">
                   {c.nome}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-tinta-suave">
+                <p className="mx-auto mt-2 max-w-xs text-center text-sm leading-relaxed text-tinta-suave">
                   {c.descricao}
                 </p>
               </Link>
@@ -278,12 +196,99 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 lg:py-28">
+      {evidencia && (
+        <section id="evidencia" className="banda-vinho">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-20">
+            <Moldura>
+              <div className="relative aspect-[4/5] bg-[#f6f0e6]">
+                {evidencia.imagens[0] && (
+                  <Image
+                    src={evidencia.imagens[0]}
+                    alt={evidencia.nome}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 46vw"
+                    className="object-contain p-4"
+                  />
+                )}
+              </div>
+            </Moldura>
+            <div>
+              <p className="rotulo text-[#d5b16a]">Obra em evidência</p>
+              <h2 className="mt-3 font-display text-4xl text-[#faf6ee] sm:text-6xl">
+                {evidencia.nome}
+              </h2>
+              <p className="mt-2 font-[family-name:var(--font-cinzel)] text-[0.68rem] tracking-[0.18em] text-[#d5b16a] uppercase">
+                {nomeCategoria(evidencia.categoria)}
+              </p>
+              <p className="mt-5 max-w-md text-base leading-relaxed text-[#faf6ee]/78">
+                {evidencia.resumo}
+              </p>
+              <p className="mt-6 text-3xl font-medium tabular-nums text-[#faf6ee]">
+                {temPreco(evidencia.preco) ? (
+                  formatarPreco(evidencia.preco)
+                ) : (
+                  <span className="rotulo text-[#d5b16a]">Sob consulta</span>
+                )}
+              </p>
+              <Link href={`/produto/${evidencia.slug}`} className="btn btn-claro mt-8">
+                Ver esta peça
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section id="pecas" className="scroll-mt-28">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+          <TituloSecao
+            rotulo="Vitrine"
+            titulo="A coleção inteira"
+            texto="Todas feitas sob encomenda, uma a uma. Filtre pela linha, busque pelo nome ou ordene pelo preço."
+          />
+          <div className="mt-12">
+            <Vitrine produtos={produtos} categorias={lista} />
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-[#e0d0b8] bg-[#fffdf8]/50">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+          <TituloSecao
+            rotulo="O ofício"
+            titulo="Como nasce cada peça"
+            texto="Do modelo à embalagem, o mesmo caminho, sem atalho e sem estoque."
+          />
+          <ol className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+            {PASSOS.map((passo) => (
+              <li key={passo.n}>
+                <span className="medalhao">{passo.n}</span>
+                <h3 className="mt-5 font-display text-3xl text-tinta">{passo.t}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-tinta-suave">
+                  {passo.d}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:py-24">
+        <TituloSecao
+          rotulo="Antes de encomendar"
+          titulo="Dúvidas frequentes"
+          texto="O que quem compra arte sacra sob encomenda costuma querer saber, com as respostas do ateliê."
+        />
+        <div className="mt-10">
+          <Faq itens={perguntas} />
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-4 pb-20 text-center sm:px-6">
         <Divisor />
-        <h2 className="mt-10 font-display text-4xl leading-tight text-tinta sm:text-5xl">
+        <h2 className="mt-10 font-display text-4xl text-tinta sm:text-5xl">
           Quer uma peça personalizada?
         </h2>
-        <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-tinta-suave">
+        <p className="mx-auto mt-5 max-w-xl leading-relaxed text-tinta-suave">
           Fazemos lembrancinhas em quantidade para batizado, casamento, primeira
           comunhão e crisma — e também o santo de devoção da sua família.
         </p>

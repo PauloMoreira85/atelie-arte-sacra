@@ -73,10 +73,10 @@ export function Vitrine({
   }, [produtos, categoria, busca, ordem, navegar, nomes]);
 
   const chip =
-    "shrink-0 border px-4 py-2 text-sm transition-colors";
-  const chipAtivo = "border-noite bg-noite text-marfim";
+    "shrink-0 border px-4 py-2 font-[family-name:var(--font-cinzel)] text-[0.68rem] tracking-[0.12em] uppercase transition-colors";
+  const chipAtivo = "border-[#d5b16a] bg-vinho text-[#faf6ee]";
   const chipInativo =
-    "border-pergaminho text-tinta-suave hover:border-liturgico hover:text-tinta";
+    "border-[#e0d0b8] bg-[#fffdf8]/70 text-tinta-suave hover:border-[#b68938] hover:text-vinho";
 
   return (
     <div>

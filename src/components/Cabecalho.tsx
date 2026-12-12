@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { useCarrinho } from "@/lib/carrinho";
-import { linkWhatsApp } from "@/data/loja";
+import { LOJA, linkWhatsApp } from "@/data/loja";
+import { formatarPreco } from "@/data/produtos";
 
 export type ItemNav = { href: string; rotulo: string };
 
@@ -39,8 +40,18 @@ export function Cabecalho({ categorias }: { categorias: ItemNav[] }) {
       : "Carrinho";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-pergaminho/90 bg-marfim/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:h-[4.5rem] sm:px-6">
+    <header className="sticky top-0 z-40">
+      <div className="faixa-vinho px-4 py-2 text-center">
+        <p className="text-[0.68rem] leading-relaxed tracking-[0.14em] text-[#faf6ee] uppercase sm:text-[0.72rem]">
+          Envio de Maringá-PR para todo o Brasil
+          <span className="mx-2 text-[#d5b16a]">·</span>
+          Pix ou até {LOJA.parcelasMax}x sem juros
+          <span className="mx-2 text-[#d5b16a]">·</span>
+          Frete grátis acima de {formatarPreco(LOJA.freteGratisAcima)}
+        </p>
+      </div>
+      <div className="border-b border-[#d5b16a]/80 bg-[#faf6ee]/95 shadow-[0_10px_30px_rgba(60,13,21,0.04)] backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:h-[4.75rem] sm:px-6">
         <Link href="/" className="flex min-w-0 items-center gap-2.5">
           <Image
             src="/marca/simbolo.webp"
@@ -68,10 +79,10 @@ export function Cabecalho({ categorias }: { categorias: ItemNav[] }) {
                 key={l.href}
                 href={l.href}
                 aria-current={ativo ? "page" : undefined}
-                className={`border-b pb-0.5 text-sm transition-colors hover:text-tinta ${
+                className={`border-b pb-0.5 font-[family-name:var(--font-cinzel)] text-[0.68rem] tracking-[0.14em] uppercase transition-colors ${
                   ativo
-                    ? "border-liturgico text-tinta"
-                    : "border-transparent text-tinta-suave"
+                    ? "border-[#b68938] text-vinho"
+                    : "border-transparent text-tinta-suave hover:text-tinta"
                 }`}
               >
                 {l.rotulo}
@@ -83,7 +94,7 @@ export function Cabecalho({ categorias }: { categorias: ItemNav[] }) {
         <Link
           href="/carrinho"
           aria-label={carrinhoRotulo}
-          className="relative ml-auto flex h-10 w-10 items-center justify-center text-tinta transition-colors hover:text-liturgico-escuro lg:ml-2"
+          className="relative ml-auto flex h-11 items-center gap-2 border border-[#d5b16a] bg-vinho px-3 text-[#faf6ee] shadow-[inset_0_0_0_1px_rgba(213,177,106,0.35)] lg:ml-4"
         >
           <svg
             width="22"
@@ -98,8 +109,11 @@ export function Cabecalho({ categorias }: { categorias: ItemNav[] }) {
             <circle cx="9" cy="20" r="1.2" fill="currentColor" stroke="none" />
             <circle cx="18" cy="20" r="1.2" fill="currentColor" stroke="none" />
           </svg>
+          <span className="hidden font-[family-name:var(--font-cinzel)] text-[0.62rem] tracking-[0.16em] uppercase sm:inline">
+            Carrinho
+          </span>
           {carregado && quantidadeTotal > 0 && (
-            <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center bg-noite px-1 text-[10px] font-medium text-marfim">
+            <span className="flex h-5 min-w-5 items-center justify-center bg-[#d5b16a] px-1 text-[10px] font-medium text-[#3c0d15]">
               {quantidadeTotal}
             </span>
           )}
@@ -123,6 +137,7 @@ export function Cabecalho({ categorias }: { categorias: ItemNav[] }) {
             <path d="M4 7h16M4 12h16M4 17h12" />
           </svg>
         </button>
+      </div>
       </div>
 
       {aberto &&

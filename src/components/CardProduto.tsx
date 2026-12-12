@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { formatarPreco, temPreco, type Produto } from "@/data/produtos";
+import { linkWhatsApp } from "@/data/loja";
+import { Moldura } from "@/components/Ornamento";
 
 /** Usa a versão -card (quadrada) da primeira imagem do produto. */
 export const imagemCard = (caminho: string) =>
@@ -18,59 +20,69 @@ export function CardProduto({
   const aVenda = temPreco(produto.preco);
 
   return (
-    <Link href={`/produto/${produto.slug}`} className="group flex h-full flex-col">
-      <div
-        className="relative aspect-[4/5] overflow-hidden bg-noite"
-        style={
-          produto.fundoCard ? { backgroundColor: produto.fundoCard } : undefined
-        }
-      >
-        {/*
-          Peça sem foto não pode derrubar a página: o componente de imagem do
-          Next quebra com src indefinido, e isso levaria a loja inteira junto.
-        */}
-        {produto.imagens[0] ? (
-          <Image
-            src={imagemCard(produto.imagens[0])}
-            alt={produto.nome}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-contain p-3 sm:p-5"
-            priority={prioridade}
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-xs text-marfim/50">
-            foto em breve
+    <article className="group flex h-full flex-col">
+      <Link href={`/produto/${produto.slug}`} className="block">
+        <Moldura>
+          <div
+            className="relative aspect-[4/5]"
+            style={
+              produto.fundoCard ? { backgroundColor: produto.fundoCard } : undefined
+            }
+          >
+            {produto.imagens[0] ? (
+              <Image
+                src={imagemCard(produto.imagens[0])}
+                alt={produto.nome}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-contain p-2"
+                priority={prioridade}
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center text-xs text-tinta-fraca">
+                foto em breve
+              </div>
+            )}
+            {produto.destaque && (
+              <span className="rotulo absolute left-2 top-2 bg-[#faf6ee]/95 px-2 py-1 text-[0.56rem] text-vinho">
+                Destaque
+              </span>
+            )}
           </div>
-        )}
-        <span className="pointer-events-none absolute inset-3 ring-1 ring-inset ring-marfim/0 transition group-hover:ring-marfim/25 sm:inset-4" />
-        {produto.destaque && (
-          <span className="rotulo absolute left-3 top-3 bg-marfim/90 px-2 py-1 text-[0.58rem] text-liturgico-escuro">
-            Destaque
-          </span>
-        )}
-      </div>
+        </Moldura>
+      </Link>
 
-      <div className="flex flex-1 flex-col pt-4">
+      <div className="flex flex-1 flex-col px-1 pt-4">
         {categoriaNome && (
-          <p className="rotulo text-[0.62rem] text-liturgico-escuro">
-            {categoriaNome}
-          </p>
+          <p className="rotulo text-[0.58rem] text-vinho">{categoriaNome}</p>
         )}
-        <h3 className="mt-1.5 font-display text-[1.7rem] leading-tight text-tinta transition-colors group-hover:text-liturgico-escuro">
-          {produto.nome}
-        </h3>
+        <Link href={`/produto/${produto.slug}`}>
+          <h3 className="mt-1.5 font-display text-[1.7rem] leading-tight text-tinta transition-colors group-hover:text-vinho">
+            {produto.nome}
+          </h3>
+        </Link>
         <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-tinta-suave">
           {produto.resumo}
         </p>
-        <p className="mt-auto pt-4 text-[1.05rem] font-medium tabular-nums text-tinta">
+        <div className="mt-auto pt-4">
           {aVenda ? (
-            formatarPreco(produto.preco)
+            <p className="text-[1.05rem] font-medium tabular-nums text-tinta">
+              {formatarPreco(produto.preco)}
+            </p>
           ) : (
-            <span className="rotulo text-liturgico-escuro">Sob consulta</span>
+            <a
+              href={linkWhatsApp(
+                `Olá! Gostaria de saber o valor e o prazo da peça ${produto.nome}.`,
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rotulo text-[0.62rem] text-vinho underline decoration-[#d5b16a] underline-offset-4"
+            >
+              Sob consulta · WhatsApp
+            </a>
           )}
-        </p>
+        </div>
       </div>
-    </Link>
+    </article>
   );
 }
