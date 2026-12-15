@@ -261,13 +261,15 @@ export function CompraProduto({
               <dd className="mt-1 text-tinta">{produto.referencia}</dd>
             </div>
           )}
+          {(produto.dimensoesTexto || produto.medidas.altura > 0) && (
           <div>
             <dt className="rotulo text-tinta-fraca">Altura e medidas</dt>
             <dd className="mt-1 text-tinta">
               {produto.dimensoesTexto ?? `${medidas} cm`}
             </dd>
           </div>
-          {(produto.pesoTexto || produto.pesoPecaG != null || produto.referencia) && (
+          )}
+          {(produto.pesoTexto || produto.pesoPecaG != null) && (
             <div>
               <dt className="rotulo text-tinta-fraca">Peso da peça</dt>
               <dd className="mt-1 text-tinta">

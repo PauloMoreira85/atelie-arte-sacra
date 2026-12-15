@@ -38,10 +38,10 @@ function aplicar(base: Produto | undefined, ficha: FichaCatalogo): Produto {
     nome: ficha.nome,
     categoria: ficha.categoria,
     preco: base?.preco ?? 0,
-    resumo: base?.resumo || "Peça do catálogo oficial do ateliê.",
-    descricao: base?.descricao?.length ? base.descricao : textoDaFicha(ficha),
+    resumo: base?.resumo || ficha.resumo || "Peça do catálogo oficial do ateliê.",
+    descricao: base?.descricao?.length ? base.descricao : ficha.descricao ?? textoDaFicha(ficha),
     medidas: {
-      altura: ficha.alturaCm,
+      altura: ficha.alturaCm ?? base?.medidas.altura ?? 0,
       largura: base?.medidas.largura ?? 0,
       profundidade: base?.medidas.profundidade ?? 0,
     },
@@ -56,14 +56,14 @@ function aplicar(base: Produto | undefined, ficha: FichaCatalogo): Produto {
         ? base.acabamentos
         : [],
     // As 32 peças numeradas têm foto de estúdio e ficha técnica.
-    imagens: ficha.numero <= 32
+    imagens: ficha.numero != null && ficha.numero <= 32
       ? [`/vitrine/${ficha.slug}.webp`, ...ficha.imagens]
       : ficha.imagens,
     ...(base?.destaque ? { destaque: true } : {}),
     ...(base?.fundoCard ? { fundoCard: base.fundoCard } : {}),
     prazoProducao: base?.prazoProducao ?? 7,
     referencia: ficha.referencia,
-    dimensoesTexto: ficha.dimensoes,
+    dimensoesTexto: ficha.dimensoes || undefined,
     pesoPecaG: ficha.pesoG,
     pesoTexto: ficha.pesoTexto,
   };

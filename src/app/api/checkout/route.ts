@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { criarCheckout, asaasConfigurado, type ItemCheckout } from "@/lib/asaas";
 import { listarProdutos } from "@/lib/catalogo";
 import { cotarFrete, melhorEnvioConfigurado } from "@/lib/melhor-envio";
+import { temPreco } from "@/data/produtos";
 import { LOJA } from "@/data/loja";
 import { db, supabaseConfigurado } from "@/lib/supabase";
 
@@ -274,6 +275,13 @@ export async function POST(request: Request) {
     if (!produto) {
       return NextResponse.json(
         { erro: "Um dos produtos do carrinho não está mais disponível." },
+        { status: 400 },
+      );
+    }
+
+    if (!temPreco(produto.preco)) {
+      return NextResponse.json(
+        { erro: "Esta peça está sob consulta. Solicite um orçamento pelo WhatsApp." },
         { status: 400 },
       );
     }

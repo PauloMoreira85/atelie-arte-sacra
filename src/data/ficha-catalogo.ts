@@ -9,12 +9,14 @@
  */
 export type FichaCatalogo = {
   referencia: string;
-  numero: number;
+  numero: number | null;
+  resumo?: string;
+  descricao?: string[];
   nome: string;
   slug: string;
   novo: boolean;
   categoria: "luminarias" | "bustos" | "devocionais";
-  alturaCm: number;
+  alturaCm: number | null;
   dimensoes: string;
   pesoG: number | null;
   pesoTexto: string | null;
@@ -596,8 +598,30 @@ export const FICHAS_CATALOGO: FichaCatalogo[] = [
     ]
   },
   {
-    "referencia": "",
+    "referencia": "Referência 33",
     "numero": 33,
+    "nome": "Marca-páginas para Bíblias e livros",
+    "slug": "marca-paginas",
+    "novo": true,
+    "categoria": "devocionais",
+    "alturaCm": null,
+    "dimensoes": "",
+    "pesoG": null,
+    "pesoTexto": null,
+    "cores": [],
+    "observacoes": "",
+    "resumo": "Cinco modelos de marcadores de página com símbolos de fé.",
+    "descricao": [
+      "A haste encaixa na página e deixa o símbolo à vista quando você fecha a Bíblia ou o livro.",
+      "Escolha entre Nossa Senhora Aparecida, ECC, duas versões do Divino Espírito Santo e Sagrada Família. Ao pedir o orçamento, indique o modelo e a quantidade."
+    ],
+    "imagens": [
+      "/produtos/catalogo/marca-paginas.webp"
+    ]
+  },
+  {
+    "referencia": "",
+    "numero": null,
     "nome": "Imaculado Coração de Maria",
     "slug": "imaculado-coracao-maria",
     "novo": false,
@@ -614,7 +638,7 @@ export const FICHAS_CATALOGO: FichaCatalogo[] = [
   },
   {
     "referencia": "",
-    "numero": 34,
+    "numero": null,
     "nome": "Busto Sagrado Coração de Jesus",
     "slug": "busto-sagrado-coracao-jesus",
     "novo": false,
