@@ -40,17 +40,15 @@ export function Cabecalho({ categorias }: { categorias: ItemNav[] }) {
       : "Carrinho";
 
   return (
-    <header className="sticky top-0 z-40">
+    <header className="topo sticky top-0 z-40">
       <div className="faixa-vinho px-4 py-2 text-center">
-        <p className="text-[0.68rem] leading-relaxed tracking-[0.14em] text-[#faf6ee] uppercase sm:text-[0.72rem]">
-          Envio de Maringá-PR para todo o Brasil
-          <span className="mx-2 text-[#d5b16a]">·</span>
-          Pix ou até {LOJA.parcelasMax}x sem juros
-          <span className="mx-2 text-[#d5b16a]">·</span>
-          Frete grátis acima de {formatarPreco(LOJA.freteGratisAcima)}
+        <p className="text-xs tracking-wide sm:text-sm">
+          Frete grátis a partir de {formatarPreco(LOJA.freteGratisAcima)}
+          <span className="mx-3 text-metal-claro">✦</span>
+          Até {LOJA.parcelasMax}x sem juros
         </p>
       </div>
-      <div className="border-b border-[#d5b16a]/80 bg-[#faf6ee]/95 shadow-[0_10px_30px_rgba(60,13,21,0.04)] backdrop-blur-md">
+      <div className="border-b border-pergaminho/60 bg-marfim-puro/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:h-[4.75rem] sm:px-6">
         <Link href="/" className="flex min-w-0 items-center gap-2.5">
           <Image
@@ -58,7 +56,7 @@ export function Cabecalho({ categorias }: { categorias: ItemNav[] }) {
             alt=""
             width={40}
             height={40}
-            className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10"
+            className="h-9 w-9 rounded-full mix-blend-multiply shrink-0 object-contain sm:h-10 sm:w-10"
             priority
           />
           <span className="min-w-0 leading-none">
@@ -79,7 +77,7 @@ export function Cabecalho({ categorias }: { categorias: ItemNav[] }) {
                 key={l.href}
                 href={l.href}
                 aria-current={ativo ? "page" : undefined}
-                className={`border-b pb-0.5 font-[family-name:var(--font-cinzel)] text-[0.68rem] tracking-[0.14em] uppercase transition-colors ${
+                className={`border-b pb-0.5 text-base transition-colors ${
                   ativo
                     ? "border-[#b68938] text-vinho"
                     : "border-transparent text-tinta-suave hover:text-tinta"
@@ -94,7 +92,7 @@ export function Cabecalho({ categorias }: { categorias: ItemNav[] }) {
         <Link
           href="/carrinho"
           aria-label={carrinhoRotulo}
-          className="relative ml-auto flex h-11 items-center gap-2 border border-[#d5b16a] bg-vinho px-3 text-[#faf6ee] shadow-[inset_0_0_0_1px_rgba(213,177,106,0.35)] lg:ml-4"
+          className="relative ml-auto flex h-11 items-center gap-2 rounded-full border border-pergaminho px-3 text-vinho hover:bg-alabastro sm:px-5 lg:ml-4"
         >
           <svg
             width="22"
@@ -109,7 +107,7 @@ export function Cabecalho({ categorias }: { categorias: ItemNav[] }) {
             <circle cx="9" cy="20" r="1.2" fill="currentColor" stroke="none" />
             <circle cx="18" cy="20" r="1.2" fill="currentColor" stroke="none" />
           </svg>
-          <span className="hidden font-[family-name:var(--font-cinzel)] text-[0.62rem] tracking-[0.16em] uppercase sm:inline">
+          <span className="hidden text-sm sm:inline">
             Carrinho
           </span>
           {carregado && quantidadeTotal > 0 && (

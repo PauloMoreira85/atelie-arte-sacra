@@ -55,7 +55,10 @@ function aplicar(base: Produto | undefined, ficha: FichaCatalogo): Produto {
       : base?.acabamentos?.length
         ? base.acabamentos
         : [],
-    imagens: ficha.imagens,
+    // As 32 peças numeradas têm foto de estúdio e ficha técnica.
+    imagens: ficha.numero <= 32
+      ? [`/vitrine/${ficha.slug}.webp`, ...ficha.imagens]
+      : ficha.imagens,
     ...(base?.destaque ? { destaque: true } : {}),
     ...(base?.fundoCard ? { fundoCard: base.fundoCard } : {}),
     prazoProducao: base?.prazoProducao ?? 7,

@@ -2,14 +2,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { formatarPreco, linhaFicha, temPreco, type Produto } from "@/data/produtos";
 import { linkWhatsApp } from "@/data/loja";
-import { Moldura } from "@/components/Ornamento";
+
 
 /**
  * A ficha do catálogo já é a arte inteira, em 2:3. Não existe versão -card
  * dela — usar o recorte cortaria título, medida e rodapé.
  */
 export const imagemCard = (caminho: string) =>
-  caminho.includes("/catalogo/")
+  caminho.includes("/catalogo/") || caminho.startsWith("/vitrine/")
     ? caminho
     : caminho.replace(/\.webp$/, "-card.webp");
 
@@ -27,21 +27,15 @@ export function CardProduto({
   const fichaCatalogo = produto.imagens[0]?.includes("/catalogo/");
 
   return (
-    <article className="group flex h-full flex-col">
-      <Link href={`/produto/${produto.slug}`} className="block">
-        <Moldura>
-          <div
-            className={`relative ${fichaCatalogo ? "aspect-[2/3]" : "aspect-[4/5]"}`}
-            style={
-              produto.fundoCard ? { backgroundColor: produto.fundoCard } : undefined
-            }
-          >
+    <article className="cartao-peca group relative flex h-full min-w-0 flex-col">
+      <Link href={`/produto/${produto.slug}`} className="block after:absolute after:inset-0 after:z-10">
+        <div className={`foto-peca ${produto.imagens[0]?.startsWith("/vitrine/") ? "estudio" : ""}`}>
             {produto.imagens[0] ? (
               <Image
                 src={imagemCard(produto.imagens[0])}
                 alt={produto.nome}
                 fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 275px"
                 className={fichaCatalogo ? "object-contain" : "object-contain p-2"}
                 priority={prioridade}
               />
@@ -55,8 +49,7 @@ export function CardProduto({
                 Destaque
               </span>
             )}
-          </div>
-        </Moldura>
+        </div>
       </Link>
 
       <div className="flex flex-1 flex-col px-1 pt-4">
@@ -64,15 +57,15 @@ export function CardProduto({
           <p className="rotulo text-[0.58rem] text-vinho">{categoriaNome}</p>
         )}
         <Link href={`/produto/${produto.slug}`}>
-          <h3 className="mt-1.5 font-display text-[1.7rem] leading-tight text-tinta transition-colors group-hover:text-vinho">
+          <h3 className="mt-1.5 font-display text-xl sm:text-2xl leading-tight text-tinta transition-colors group-hover:text-vinho">
             {produto.nome}
           </h3>
         </Link>
-        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-tinta-suave">
+        <p className="mt-2 hidden sm:line-clamp-2 text-sm leading-relaxed text-tinta-suave">
           {produto.resumo}
         </p>
         {ficha && ficha !== produto.resumo && (
-          <p className="mt-2 text-xs tracking-wide text-[#8c6523]">{ficha}</p>
+          <p className="mt-2 line-clamp-2 text-xs tracking-wide text-[#8c6523]">{ficha}</p>
         )}
         <div className="mt-auto pt-4">
           {aVenda ? (
@@ -86,7 +79,7 @@ export function CardProduto({
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="rotulo text-[0.62rem] text-vinho underline decoration-[#d5b16a] underline-offset-4"
+              className="relative z-20 text-sm text-vinho underline decoration-[#d5b16a] underline-offset-4"
             >
               Sob consulta · WhatsApp
             </a>

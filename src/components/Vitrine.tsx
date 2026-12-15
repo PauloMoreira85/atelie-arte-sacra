@@ -73,14 +73,14 @@ export function Vitrine({
   }, [produtos, categoria, busca, ordem, navegar, nomes]);
 
   const chip =
-    "shrink-0 border px-4 py-2 font-[family-name:var(--font-cinzel)] text-[0.68rem] tracking-[0.12em] uppercase transition-colors";
+    "shrink-0 rounded-full border px-2.5 py-2 text-sm sm:px-5 sm:text-base transition-colors";
   const chipAtivo = "border-[#d5b16a] bg-vinho text-[#faf6ee]";
   const chipInativo =
     "border-[#e0d0b8] bg-[#fffdf8]/70 text-tinta-suave hover:border-[#b68938] hover:text-vinho";
 
   return (
     <div>
-      <div className="flex flex-col gap-4">
+      <div className="filtros flex flex-col gap-4">
         <div
           className="flex flex-wrap gap-2"
           role="navigation"
@@ -131,7 +131,7 @@ export function Vitrine({
           )}
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_16rem]">
+        <div className="grid grid-cols-[minmax(0,1fr)_8.5rem] gap-2 sm:grid-cols-[minmax(0,1fr)_11rem]">
           <label className="sr-only" htmlFor="busca-pecas">
             Buscar peça
           </label>
@@ -139,7 +139,7 @@ export function Vitrine({
             id="busca-pecas"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            placeholder="Buscar uma peça"
+            placeholder="Buscar peça"
             className="campo"
             type="search"
           />
@@ -152,7 +152,7 @@ export function Vitrine({
             onChange={(e) => setOrdem(e.target.value as Ordem)}
             className="campo"
           >
-            <option value="atelie">Ordem do ateliê</option>
+            <option value="atelie">Padrão</option>
             <option value="menor">Menor preço</option>
             <option value="maior">Maior preço</option>
             <option value="nome">Nome (A–Z)</option>
@@ -169,7 +169,7 @@ export function Vitrine({
       </p>
 
       {visiveis.length > 0 ? (
-        <div className="mt-8 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-9 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
           {visiveis.map((p, i) => (
             <CardProduto
               key={p.slug}
