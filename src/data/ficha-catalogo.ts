@@ -22,6 +22,7 @@ export type FichaCatalogo = {
   pesoTexto: string | null;
   cores: string[];
   observacoes: string;
+  fotoEstudio?: string;
   imagens: string[];
 };
 
@@ -391,6 +392,7 @@ export const FICHAS_CATALOGO: FichaCatalogo[] = [
     "numero": 21,
     "nome": "São Miguel Arcanjo",
     "slug": "sao-miguel-arcanjo",
+    "fotoEstudio": "/vitrine/sao-miguel-arcanjo-21.webp",
     "novo": false,
     "categoria": "devocionais",
     "alturaCm": 18,
