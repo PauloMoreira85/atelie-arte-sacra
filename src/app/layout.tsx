@@ -45,6 +45,13 @@ export const metadata: Metadata = {
     type: "website",
     locale: "pt_BR",
     siteName: LOJA.nome,
+    images: [{
+      url: "/marca/atelie-arte-sacra.png",
+      type: "image/png",
+      width: 1000,
+      height: 1000,
+      alt: "Logo do Ateliê Arte Sacra",
+    }],
   },
   icons: {
     icon: "/marca/simbolo.webp",
