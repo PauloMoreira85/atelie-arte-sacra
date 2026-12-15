@@ -21,10 +21,13 @@ import { Moldura } from "@/components/Ornamento";
 export function CompraProduto({
   produto,
   categoriaNome,
+  compacta = false,
 }: {
   produto: Produto;
   categoriaNome: string;
+  compacta?: boolean;
 }) {
+  const Titulo = compacta ? "h2" : "h1";
   const { adicionar } = useCarrinho();
   const [imagemAtiva, setImagemAtiva] = useState(0);
   const [acabamento, setAcabamento] = useState(produto.acabamentos[0] ?? "");
@@ -40,6 +43,7 @@ export function CompraProduto({
     verItem(itemDoProduto(produto));
   }, [produto]);
 
+  const estudio = produto.imagens[imagemAtiva]?.startsWith("/vitrine/");
   const fundo = produto.fundoCard
     ? { backgroundColor: produto.fundoCard }
     : undefined;
@@ -50,7 +54,7 @@ export function CompraProduto({
     adicionar(produto.slug, acabamento, quantidade);
     adicionarAoCarrinho(itemDoProduto(produto, quantidade, acabamento));
     setAdicionado(true);
-    window.setTimeout(() => setAdicionado(false), 2500);
+    if (!compacta) window.setTimeout(() => setAdicionado(false), 2500);
   }
 
   const medidas = [
@@ -62,9 +66,19 @@ export function CompraProduto({
     .join(" × ");
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14">
+    <div className={compacta ? "compra-resumo" : "grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14"}>
       <div>
-        <Moldura>
+        {compacta ? (
+          <div className="foto-resumo">
+            {produto.imagens[0] && <Image src={produto.imagens[0]} alt={produto.nome} fill sizes="420px" className="object-contain" />}
+          </div>
+        ) : <>
+        {estudio ? (
+          <div className="foto-principal">
+            <Image src={produto.imagens[imagemAtiva]} alt={produto.nome} width={1000} height={1000}
+              sizes="(max-width: 1024px) 100vw, 600px" className="h-auto w-full" priority />
+          </div>
+        ) : <Moldura>
         <div style={fundo}>
           {/*
             img nativo, não o componente do Next: as fotos misturam pôster
@@ -83,7 +97,7 @@ export function CompraProduto({
             </div>
           )}
         </div>
-        </Moldura>
+        </Moldura>}
 
         {produto.imagens.length > 1 && (
           <div className="mt-3 flex gap-3">
@@ -94,8 +108,8 @@ export function CompraProduto({
                 onClick={() => setImagemAtiva(i)}
                 aria-label={`Foto ${i + 1} de ${produto.nome}`}
                 aria-current={i === imagemAtiva}
-                style={fundo}
-                className={`relative h-20 w-20 overflow-hidden border bg-[#f6f0e6] transition-colors ${
+                style={img.startsWith("/vitrine/") ? undefined : fundo}
+                className={`relative h-20 w-20 overflow-hidden border bg-marfim-puro transition-colors ${
                   i === imagemAtiva
                     ? "border-liturgico"
                     : "border-transparent hover:border-pergaminho"
@@ -106,19 +120,23 @@ export function CompraProduto({
                   alt=""
                   fill
                   sizes="80px"
-                  className="object-contain p-1"
+                  className="object-contain p-1 mix-blend-multiply"
                 />
               </button>
             ))}
           </div>
         )}
+        </>}
       </div>
 
       <div className="lg:pt-2">
         <p className="rotulo text-liturgico-escuro">{categoriaNome}</p>
-        <h1 className="mt-3 font-display text-[2.6rem] leading-[1.05] text-tinta sm:text-5xl">
+        <Titulo className="mt-3 font-display text-[2.6rem] leading-[1.05] text-tinta sm:text-5xl">
           {produto.nome}
-        </h1>
+        </Titulo>
+        {compacta && produto.dimensoesTexto && (
+          <p className="mt-2 text-sm text-tinta-suave">{produto.dimensoesTexto}</p>
+        )}
 
         <p className="mt-5 text-3xl font-medium tabular-nums text-tinta">
           {aVenda ? (
@@ -225,6 +243,11 @@ export function CompraProduto({
           )}
         </p>
 
+        {compacta ? (
+          <Link href={`/produto/${produto.slug}`} className="link-ficha">
+            Ver ficha completa <span aria-hidden="true">↗</span>
+          </Link>
+        ) : <>
         <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-tinta-suave">
           {produto.descricao.map((p) => (
             <p key={p.slice(0, 40)}>{p}</p>
@@ -290,6 +313,7 @@ export function CompraProduto({
           </a>
           .
         </p>
+        </>}
       </div>
     </div>
   );

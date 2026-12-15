@@ -13,30 +13,51 @@ export const imagemCard = (caminho: string) =>
     ? caminho
     : caminho.replace(/\.webp$/, "-card.webp");
 
+export function Coracao({ cheio }: { cheio: boolean }) {
+  return (
+    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24"
+      fill={cheio ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round">
+      <path d="M12 21C9 18 2 13.5 2 8.3A5.4 5.4 0 0 1 12 5.4 5.4 5.4 0 0 1 22 8.3C22 13.5 15 18 12 21Z" />
+    </svg>
+  );
+}
+
 export function CardProduto({
   produto,
   prioridade = false,
   categoriaNome,
+  salvo,
+  salvar,
+  abrir,
 }: {
   produto: Produto;
   prioridade?: boolean;
   categoriaNome?: string;
+  salvo?: boolean;
+  salvar?: () => void;
+  abrir?: () => void;
 }) {
   const aVenda = temPreco(produto.preco);
   const ficha = linhaFicha(produto);
-  const fichaCatalogo = produto.imagens[0]?.includes("/catalogo/");
+  const estudio = produto.imagens[0]?.startsWith("/vitrine/");
 
   return (
     <article className="cartao-peca group relative flex h-full min-w-0 flex-col">
+      {salvar && (
+        <button type="button" className="favoritar" aria-pressed={salvo}
+          aria-label={`${salvo ? "Remover dos favoritos" : "Salvar nos favoritos"}: ${produto.nome}`} onClick={salvar}>
+          <Coracao cheio={!!salvo} />
+        </button>
+      )}
       <Link href={`/produto/${produto.slug}`} className="block after:absolute after:inset-0 after:z-10">
-        <div className={`foto-peca ${produto.imagens[0]?.startsWith("/vitrine/") ? "estudio" : ""}`}>
+        <div className={`foto-peca ${estudio ? "estudio" : ""}`}>
             {produto.imagens[0] ? (
               <Image
                 src={imagemCard(produto.imagens[0])}
                 alt={produto.nome}
                 fill
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 275px"
-                className={fichaCatalogo ? "object-contain" : "object-contain p-2"}
+                className="object-contain"
                 priority={prioridade}
               />
             ) : (
@@ -61,9 +82,7 @@ export function CardProduto({
             {produto.nome}
           </h3>
         </Link>
-        <p className="mt-2 hidden sm:line-clamp-2 text-sm leading-relaxed text-tinta-suave">
-          {produto.resumo}
-        </p>
+
         {ficha && ficha !== produto.resumo && (
           <p className="mt-2 line-clamp-2 text-xs tracking-wide text-[#8c6523]">{ficha}</p>
         )}
@@ -85,6 +104,12 @@ export function CardProduto({
             </a>
           )}
         </div>
+        {abrir && (
+          <button type="button" className="abrir-rapida" onClick={abrir} aria-haspopup="dialog"
+            aria-label={`Ver opções de ${produto.nome}`}>
+            {aVenda ? "Compra rápida" : "Ver detalhes"} <span aria-hidden="true">+</span>
+          </button>
+        )}
       </div>
     </article>
   );

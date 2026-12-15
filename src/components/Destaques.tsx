@@ -18,6 +18,7 @@ const suave = (n: number) => n * n * (3 - 2 * n);
 export function Destaques({ pecas }: { pecas: Destaque[] }) {
   const [indice, selecionar] = useState(0);
   const [detalhe, mostrarDetalhe] = useState(false);
+  const toque = useRef<{ x: number; y: number } | null>(null);
   const cena = useRef<HTMLElement>(null);
   const peca = pecas[indice];
 
@@ -80,7 +81,23 @@ export function Destaques({ pecas }: { pecas: Destaque[] }) {
           </div>
 
           <div className="mostruario">
-            <div className="nicho">
+            <div className="nicho"
+              onTouchStart={e => {
+                const t = e.touches[0];
+                toque.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+              }}
+              onTouchCancel={() => { toque.current = null; }}
+              onTouchEnd={e => {
+                const inicio = toque.current;
+                toque.current = null;
+                if (!inicio) return;
+                const dx = e.changedTouches[0].clientX - inicio.x;
+                const dy = e.changedTouches[0].clientY - inicio.y;
+                if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.5)) {
+                  e.preventDefault();
+                  mover(dx < 0 ? 1 : -1);
+                }
+              }}>
               <svg aria-hidden="true" viewBox="0 0 500 500" className="aureola" fill="none" stroke="currentColor">
                 <circle cx="250" cy="250" r="224" />
 

@@ -259,7 +259,7 @@ export function CarrinhoCliente() {
             >
               <Link
                 href={`/produto/${linha.slug}`}
-                className="relative h-24 w-24 shrink-0 overflow-hidden bg-noite"
+                className="foto-carrinho relative h-24 w-24 shrink-0 overflow-hidden"
               >
                 {linha.produto.imagens[0] && (
                   <Image

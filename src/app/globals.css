@@ -291,7 +291,7 @@ h4 {
 }
 
 /* Loja pública */
-body:has(.topo) { background: #fffdf8; }
+body:has(.topo) { background: var(--color-marfim-puro); }
 .topo .faixa-vinho { background: #551724; box-shadow: none; }
 .topo ~ main .btn {
   border-radius: 999px;
@@ -306,10 +306,16 @@ body:has(.topo) { background: #fffdf8; }
 .topo ~ main .btn-solene:hover { background: #43111b; transform: translateY(-2px); }
 .filtros .campo { border-radius: 99px; padding:.65rem 1rem; font-size:1rem; min-width:0; }
 .filtros button { cursor:pointer; }
-.foto-peca { position:relative; aspect-ratio:4/5; border-radius:1rem; overflow:hidden; background:#f5f1e9; }
-.foto-peca.estudio { background:linear-gradient(148deg,#f7f4ee,#eee7db); }
-.foto-peca.estudio img { mix-blend-mode:multiply; transition:transform .45s ease; }
-.cartao-peca:hover .estudio img { transform:scale(1.055); }
+.foto-peca { position:relative; aspect-ratio:4/5; overflow:hidden; }
+/* Mesma superfície da página, inclusive durante a animação de entrada. */
+.foto-peca.estudio, .foto-principal, .foto-carrinho, .foto-resumo {
+  background:var(--color-marfim-puro);
+  isolation:isolate;
+}
+.foto-peca.estudio { aspect-ratio:1; }
+.foto-principal img, .foto-carrinho img, .foto-resumo img { mix-blend-mode:multiply; }
+.foto-peca.estudio img { mix-blend-mode:multiply; transition:transform .45s ease; transform:scale(1.02); }
+.cartao-peca:hover .estudio img { transform:scale(1.075); }
 .cartao-peca .rotulo { font-family:var(--font-corpo); font-size:.7rem; letter-spacing:.12em; }
 @media (min-width: 990px) {
   .filtros { flex-direction:row; align-items:center; justify-content:space-between; }
@@ -467,4 +473,63 @@ body:has(.topo) { background: #fffdf8; }
 @media (max-height:620px) and (min-width:761px) {
   .nicho { width:min(95%,418px); }
   .escultura { width:min(98%,410px); }
+}
+
+.nicho { touch-action:pan-y pinch-zoom; }
+.resumo-vitrine { display:flex; justify-content:space-between; align-items:center; margin:1.2rem 0; padding-bottom:.6rem; border-bottom:1px solid #e9dece; }
+.ver-favoritos,.favoritar,.abrir-rapida,.fechar-rapida {
+  display:flex; align-items:center; justify-content:center; gap:.5rem;
+  color:var(--color-vinho); cursor:pointer; border-radius:999px;
+  transition:color .2s,background-color .2s,transform .2s;
+}
+.ver-favoritos { padding:.55rem .8rem; font-size:.95rem; }
+.ver-favoritos[aria-pressed=true],.ver-favoritos:hover { background:#f4eae5; }
+.favoritar,.fechar-rapida {
+  background:#fffdf8eb; width:2.55rem; height:2.55rem; z-index:21;
+  position:absolute; right:.6rem; top:.6rem; box-shadow:0 1px 8px #4427130d;
+}
+.favoritar:hover,.fechar-rapida:hover { transform:scale(1.06); }
+.favoritar[aria-pressed=true],.abrir-rapida:hover { color:white; background:#5a1622; }
+.abrir-rapida {
+  position:relative; z-index:20; margin-top:.8rem; font-size:.95rem; font-weight:500;
+  border:1px solid #d9c5ae; width:100%; min-height:2.7rem;
+}
+.abrir-rapida span { font-size:1.15rem; line-height:1; }
+.cartao-peca .foto-peca .rotulo { border-radius:1rem; font-size:.62rem; padding:.35rem .55rem; }
+body:has(.compra-rapida[open]) { overflow:hidden; }
+.compra-rapida {
+  position:fixed; margin:auto; width:min(92vw,57rem); max-width:none; max-height:90dvh;
+  background:#fffdf8; color:#321d1b; border-radius:1.5rem; overscroll-behavior:contain;
+  box-shadow:0 24px 95px #220c1350;
+}
+.compra-rapida[open] { animation:surgir .25s ease-out; }
+.compra-rapida::backdrop { background:#1a0c1299; backdrop-filter:blur(5px); }
+.compra-rapida > div { position:relative; }
+.fechar-rapida { border:1px solid #e8ddce; right:1rem; top:1rem; }
+.compra-resumo { display:grid; grid-template-columns:.97fr 1.03fr; }
+.compra-resumo > :first-child { display:grid; align-items:center; }
+.foto-resumo { position:relative; width:100%; aspect-ratio:1; }
+.compra-resumo > :last-child { padding:3.5rem 2rem 2rem; }
+.compra-resumo h2 { font-size:clamp(2rem,3vw,2.6rem); }
+.compra-resumo .filete-ouro { margin:1.25rem 0; }
+.compra-resumo fieldset button,.compra-resumo .mt-8 > div { border-radius:2rem; }
+.compra-resumo .mt-8 { display:flex; flex-wrap:wrap; flex-direction:row; margin-top:1.25rem; }
+.compra-resumo .mt-8 > div { justify-content:space-between; }
+.compra-resumo .mt-8 .btn { padding-inline:.8rem; min-width:11rem; flex:1; }
+.compra-resumo p[aria-live] { height:auto; min-height:1.5rem; }
+.link-ficha { display:inline-flex; gap:.6rem; align-items:center; margin-top:.8rem; color:#621b2b; border-bottom:1px solid #ba9665; }
+@media (max-width:760px) {
+  .compra-rapida { width:100%; max-height:94dvh; border-radius:1.4rem 1.4rem 0 0; margin:auto auto 0; }
+  .compra-resumo { display:block; }
+  .foto-resumo { height:min(31dvh,18rem); aspect-ratio:auto; }
+  .compra-resumo > :last-child { padding:1.3rem 1.2rem max(1.3rem,env(safe-area-inset-bottom)); }
+  .compra-resumo h2 { margin-top:.4rem; font-size:1.95rem; }
+  .compra-resumo .mt-5 { margin-top:.5rem; font-size:1.35rem; }
+  .compra-resumo .filete-ouro { margin:.85rem 0; }
+  .compra-resumo .mt-8 > div button { padding:.6rem .8rem; }
+  .compra-resumo .mt-8 .btn { min-width:9rem; font-size:.95rem; }
+  .compra-resumo .mt-8 { margin-top:.9rem; gap:.5rem; }
+  .favoritar { width:2.35rem; height:2.35rem; top:.35rem; right:.35rem; }
+  .abrir-rapida { font-size:.86rem; gap:.25rem; }
+  .cartao-peca .foto-peca .rotulo { font-size:.55rem; letter-spacing:.06em; }
 }

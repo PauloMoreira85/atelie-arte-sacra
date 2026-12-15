@@ -1,9 +1,21 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CardProduto } from "@/components/CardProduto";
+import { CompraRapida } from "./CompraRapida";
+import { CardProduto, Coracao } from "@/components/CardProduto";
 import { temPreco, type Produto } from "@/data/produtos";
+
+const CHAVE = "atelie-favoritos-v1";
+
+function favoritosLocais(): string[] {
+  try {
+    const dados = JSON.parse(localStorage.getItem(CHAVE) || "[]");
+    return Array.isArray(dados) ? dados.filter(v => typeof v === "string") : [];
+  } catch {
+    return [];
+  }
+}
 
 type CategoriaNav = { slug: string; nome: string };
 type Ordem = "atelie" | "menor" | "maior" | "nome";
@@ -31,6 +43,27 @@ export function Vitrine({
   const [busca, setBusca] = useState("");
   const [ordem, setOrdem] = useState<Ordem>("atelie");
 
+  const [aberta, abrir] = useState<Produto | null>(null);
+  const [salvos, definirSalvos] = useState<string[]>([]);
+  const [soSalvos, filtrarSalvos] = useState(false);
+
+  useEffect(() => {
+    const sincronizar = () => definirSalvos(favoritosLocais());
+    sincronizar();
+    window.addEventListener("storage", sincronizar);
+    return () => window.removeEventListener("storage", sincronizar);
+  }, []);
+
+  function alternar(slug: string) {
+    const proximos = salvos.includes(slug) ? salvos.filter(s => s !== slug) : [...salvos, slug];
+    definirSalvos(proximos);
+    try {
+      localStorage.setItem(CHAVE, JSON.stringify(proximos));
+    } catch {
+      // Com armazenamento bloqueado, a seleção dura enquanto a página está aberta.
+    }
+  }
+
   const nomes = useMemo(
     () => Object.fromEntries(categorias.map((c) => [c.slug, c.nome])),
     [categorias],
@@ -41,6 +74,7 @@ export function Vitrine({
     const indexados = produtos.map((p, i) => ({ p, i }));
 
     const filtrados = indexados.filter(({ p }) => {
+      if (soSalvos && !salvos.includes(p.slug)) return false;
       if (!navegar && categoria !== "todas" && p.categoria !== categoria) {
         return false;
       }
@@ -48,7 +82,7 @@ export function Vitrine({
       const alvo = normalizar(
         `${p.nome} ${p.resumo} ${nomes[p.categoria] ?? ""} ${p.acabamentos.join(" ")}`,
       );
-      return alvo.includes(consulta);
+      return consulta.split(/\s+/).every(termo => alvo.includes(termo));
     });
 
     if (ordem === "menor") {
@@ -70,7 +104,7 @@ export function Vitrine({
     }
 
     return filtrados.map(({ p }) => p);
-  }, [produtos, categoria, busca, ordem, navegar, nomes]);
+  }, [produtos, categoria, busca, ordem, navegar, nomes, salvos, soSalvos]);
 
   const chip =
     "shrink-0 rounded-full border px-2.5 py-2 text-sm sm:px-5 sm:text-base transition-colors";
@@ -160,13 +194,20 @@ export function Vitrine({
         </div>
       </div>
 
-      <p className="mt-6 text-sm text-tinta-fraca" aria-live="polite">
+      <div className="resumo-vitrine">
+      <p className="text-sm text-tinta-suave" aria-live="polite">
         {visiveis.length === 0
           ? "Nenhuma peça"
           : visiveis.length === 1
             ? "1 peça"
             : `${visiveis.length} peças`}
       </p>
+
+      <button type="button" className="ver-favoritos" aria-pressed={soSalvos} onClick={() => filtrarSalvos(!soSalvos)}>
+        <Coracao cheio={soSalvos} /> Favoritos ({produtos.filter(p => salvos.includes(p.slug)).length})
+      </button>
+      </div>
+      {aberta && <CompraRapida produto={aberta} categoria={nomes[aberta.categoria]} fechar={() => abrir(null)} />}
 
       {visiveis.length > 0 ? (
         <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-9 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
@@ -175,6 +216,9 @@ export function Vitrine({
               key={p.slug}
               produto={p}
               prioridade={i < 3}
+              salvo={salvos.includes(p.slug)}
+              salvar={() => alternar(p.slug)}
+              abrir={() => abrir(p)}
               categoriaNome={nomes[p.categoria]}
             />
           ))}
@@ -182,12 +226,14 @@ export function Vitrine({
       ) : (
         <div className="mt-10 border border-pergaminho px-6 py-12 text-center">
           <p className="font-display text-3xl text-tinta">
-            Não encontramos essa peça
+            {soSalvos ? "Nenhum favorito nesta seleção" : "Não encontramos essa peça"}
           </p>
           <p className="mt-3 text-sm text-tinta-suave">
-            Tente outro nome, ou veja a coleção inteira.
+            {soSalvos ? "Toque no coração de uma peça para guardá-la neste navegador." : "Tente outro nome ou veja a coleção inteira."}
           </p>
-          {navegar ? (
+          {soSalvos ? (
+            <button type="button" className="btn btn-linha mt-6" onClick={() => filtrarSalvos(false)}>Voltar à vitrine</button>
+          ) : navegar ? (
             <Link href="/loja" className="btn btn-linha mt-6">
               Ver todas as peças
             </Link>
