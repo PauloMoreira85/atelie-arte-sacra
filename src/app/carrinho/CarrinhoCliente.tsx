@@ -1,5 +1,6 @@
 "use client";
 
+import { precoPrimeiraCompra } from "@/lib/desconto";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -70,6 +71,41 @@ export function CarrinhoCliente() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
+  const [codigo, setCodigo] = useState("");
+  const [cupom, setCupom] = useState("");
+  const [validando, setValidando] = useState(false);
+  const [erroCupom, setErroCupom] = useState("");
+  const desconto = cupom ? linhas.reduce((soma, l) =>
+    soma + (l.produto.preco - precoPrimeiraCompra(l.produto.preco)) * l.quantidade, 0) : 0;
+  const aPagar = total - desconto;
+
+  async function aplicarCupom(evento: React.FormEvent) {
+    evento.preventDefault();
+    if (validando || enviando) return;
+    setErro(null);
+    setErroCupom("");
+    if (cupom) {
+      setCupom("");
+      setCodigo("");
+      return;
+    }
+    setValidando(true);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cupom: codigo, validarCupom: true }),
+      });
+      const dados = await res.json();
+      if (res.ok && dados.cupom) setCupom(dados.cupom);
+      else setErroCupom(dados.erro || "Confira o cupom.");
+    } catch {
+      setErroCupom("Não foi possível conferir o código. Tente novamente.");
+    } finally {
+      setValidando(false);
+    }
+  }
+
   const campo = (chave: keyof Cliente) => (valor: string) =>
     setCliente((c) => ({ ...c, [chave]: valor }));
 
@@ -88,6 +124,11 @@ export function CarrinhoCliente() {
       return;
     }
 
+    if (validando || enviando) return;
+    if (codigo.trim() && !cupom) {
+      setErro("Aplique o cupom ou limpe o campo para continuar.");
+      return;
+    }
     if (precisaCalcularFrete) {
       setErro("Calcule o frete antes de finalizar o pedido.");
       return;
@@ -97,9 +138,9 @@ export function CarrinhoCliente() {
     setEnviando(true);
 
     const itensRastreados = linhas.map((l) =>
-      itemDoProduto(l.produto, l.quantidade, l.acabamento),
+      itemDoProduto(cupom ? { ...l.produto, preco: precoPrimeiraCompra(l.produto.preco) } : l.produto, l.quantidade, l.acabamento),
     );
-    iniciarCheckout(itensRastreados, total);
+    iniciarCheckout(itensRastreados, aPagar);
 
     try {
       const resposta = await fetch("/api/checkout", {
@@ -111,6 +152,7 @@ export function CarrinhoCliente() {
             acabamento: l.acabamento,
             quantidade: l.quantidade,
           })),
+          cupom,
           cliente,
           frete: freteEscolhido
             ? { cep: freteEscolhido.cep, servicoId: freteEscolhido.id }
@@ -135,7 +177,7 @@ export function CarrinhoCliente() {
       if (dados.referencia) {
         guardarPedidoAberto(dados.referencia, {
           itens: itensRastreados,
-          valor: Number(dados.valor) > 0 ? Math.round(dados.valor * 100) : total,
+          valor: Number(dados.valor) > 0 ? Math.round(dados.valor * 100) : aPagar,
           frete: Number(dados.frete) >= 0 ? Math.round(dados.frete * 100) : frete,
         });
       }
@@ -334,6 +376,27 @@ export function CarrinhoCliente() {
 
           <CalculadoraFrete />
 
+          <form onSubmit={aplicarCupom} className="mt-5 space-y-2">
+            <label htmlFor="cupom" className="text-sm text-tinta">Cupom de desconto</label>
+            <div className="flex gap-2">
+              <input id="cupom" maxLength={32} autoComplete="off" placeholder="Digite o código"
+                className="min-w-0 flex-1 border border-pergaminho bg-marfim-puro px-3 py-2 text-base uppercase text-tinta placeholder:normal-case focus:outline-ouro"
+                value={codigo} disabled={validando || enviando || !!cupom}
+                onChange={e => { setCodigo(e.target.value.toUpperCase()); setErroCupom(""); setErro(null); }} />
+              <button type="submit" disabled={validando || enviando || !codigo.trim()}
+                className="bg-vinho px-4 text-sm text-marfim disabled:opacity-50">
+                {validando ? "Validando…" : cupom ? "Remover" : "Aplicar"}
+              </button>
+            </div>
+            {erroCupom && <p role="alert" className="text-sm text-red-800">{erroCupom}</p>}
+            {cupom && <div role="status">
+              <p className="flex justify-between text-sm text-vinho">
+                <span>{cupom} · 20% nas peças</span><span>− {formatarPreco(desconto)}</span>
+              </p>
+              <p className="mt-1 text-xs text-tinta-suave">Somente na primeira compra. Vamos conferir o CPF ou CNPJ antes do pagamento.</p>
+            </div>}
+          </form>
+
           <div className="my-5 filete-ouro" />
 
           <div className="flex items-baseline justify-between">
@@ -342,7 +405,7 @@ export function CarrinhoCliente() {
               {precisaCalcularFrete ||
               linhas.some((l) => !temPreco(l.produto.preco))
                 ? "—"
-                : formatarPreco(total)}
+                : formatarPreco(aPagar)}
             </span>
           </div>
 
@@ -394,7 +457,7 @@ export function CarrinhoCliente() {
             <button
               type="submit"
               disabled={
-                enviando ||
+                enviando || validando ||
                 precisaCalcularFrete ||
                 linhas.some((l) => !temPreco(l.produto.preco))
               }

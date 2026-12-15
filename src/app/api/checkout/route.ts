@@ -1,3 +1,4 @@
+import { precoPrimeiraCompra } from "@/lib/desconto";
 import { NextResponse } from "next/server";
 import { criarCheckout, asaasConfigurado, type ItemCheckout } from "@/lib/asaas";
 import { listarProdutos } from "@/lib/catalogo";
@@ -19,6 +20,8 @@ export const runtime = "nodejs";
 type ItemPedido = { slug: string; acabamento: string; quantidade: number };
 
 type CorpoPedido = {
+  cupom?: string;
+  validarCupom?: boolean;
   itens: ItemPedido[];
   cliente: { nome: string; email: string; telefone: string; cpfCnpj: string };
   /** CEP e serviço escolhidos na calculadora. O preço é recotado no servidor. */
@@ -90,18 +93,30 @@ type ItemGravado = {
   ncm: string;
 };
 
-/**
- * Grava o pedido e seus itens. É o único registro PRÓPRIO da venda: sem ele
- * só existe o extrato da Asaas, que diz quanto entrou mas não o que saiu.
- *
- * A PCS Moreira é ME, e ME emite nota em toda venda — então o que está aqui
- * é o que vai virar NF-e depois que o pagamento confirmar.
- *
- * Nunca derruba a venda: se a tabela ainda não existe (veja criar-pedidos.sql)
- * ou o banco falhar, o cliente paga do mesmo jeito e o erro fica no log. Um
- * pedido sem registro se resolve à mão; uma venda perdida, não.
- */
+// A reserva precisa estar visível no banco antes de emitir o link com desconto.
+async function impedimento(documento: string, exceto?: string) {
+  let consulta = db().from("pedidos").select("status")
+    .eq("cliente_cpf_cnpj", documento).in("status", ["pago", "aberto"]);
+  if (exceto) consulta = consulta.neq("referencia", exceto);
+  const { data, error } = await consulta;
+  if (error || !data) throw error ?? new Error("Histórico indisponível");
+  if (data.some(p => p.status === "pago")) return "Cupom válido somente na primeira compra por CPF ou CNPJ.";
+  if (data.length) return "Já existe um pagamento em aberto. Para usar o cupom, cancele o anterior ou aguarde a expiração.";
+  return null;
+}
+
+async function liberar(referencia: string) {
+  try {
+    const { error } = await db().from("pedidos").update({ status: "cancelado" })
+      .eq("referencia", referencia).eq("status", "aberto");
+    if (error) throw error;
+  } catch (erro) {
+    console.error("[checkout] falha ao liberar reserva", referencia, erro);
+  }
+}
+
 async function registrarPedido(pedido: {
+  reserva: boolean;
   referencia: string;
   subtotalCentavos: number;
   freteCentavos: number;
@@ -127,6 +142,7 @@ async function registrarPedido(pedido: {
     });
 
     if (erroPedido) {
+      if (pedido.reserva) throw erroPedido;
       console.warn("[checkout] não gravou o pedido:", erroPedido.message);
       return;
     }
@@ -138,9 +154,11 @@ async function registrarPedido(pedido: {
       .insert(pedido.itens.map((i) => ({ referencia: pedido.referencia, ...i })));
 
     if (erroItens) {
+      if (pedido.reserva) throw erroItens;
       console.warn("[checkout] não gravou os itens:", erroItens.message);
     }
   } catch (erro) {
+    if (pedido.reserva) throw erro;
     console.warn("[checkout] não gravou o pedido:", erro);
   }
 }
@@ -204,6 +222,17 @@ export async function POST(request: Request) {
   }
 
   const { itens, cliente } = corpo ?? {};
+  const cupom = typeof corpo?.cupom === "string" ? corpo.cupom.trim().toUpperCase() : "";
+  if ((corpo?.cupom != null && typeof corpo.cupom !== "string") ||
+      ((cupom || corpo?.validarCupom) && cupom !== "ATELIE20")) {
+    return NextResponse.json({ erro: "Cupom inválido. Confira o código." }, { status: 400 });
+  }
+  const indisponivel = () => NextResponse.json(
+    { erro: "Não foi possível validar o cupom agora. Tente novamente em instantes." },
+    { status: 503 },
+  );
+  if (cupom && !supabaseConfigurado()) return indisponivel();
+  if (corpo?.validarCupom) return NextResponse.json({ cupom });
 
   if (!Array.isArray(itens) || itens.length === 0) {
     return NextResponse.json({ erro: "O carrinho está vazio." }, { status: 400 });
@@ -237,6 +266,7 @@ export async function POST(request: Request) {
   // dentro do loop porque é onde o produto já foi validado contra o catálogo.
   const itensGravados: ItemGravado[] = [];
   let subtotalCentavos = 0;
+  let brutoCentavos = 0;
   const catalogo = await listarProdutos();
 
   for (const item of itens) {
@@ -261,7 +291,9 @@ export async function POST(request: Request) {
       ? item.acabamento
       : produto.acabamentos[0];
 
-    subtotalCentavos += produto.preco * quantidade;
+    const preco = cupom ? precoPrimeiraCompra(produto.preco) : produto.preco;
+    brutoCentavos += produto.preco * quantidade;
+    subtotalCentavos += preco * quantidade;
     itensCheckout.push({
       name: produto.nome,
       // A conta Asaas é compartilhada com outras lojas do mesmo CNPJ, então
@@ -269,7 +301,7 @@ export async function POST(request: Request) {
       // externa (AAS-...), é isso que permite separar o extrato depois.
       description: `${LOJA.nome} · Acabamento: ${acabamento}`,
       quantity: quantidade,
-      value: produto.preco / 100, // Asaas espera reais
+      value: preco / 100, // Asaas espera reais
     });
 
     itensGravados.push({
@@ -279,7 +311,7 @@ export async function POST(request: Request) {
       quantidade,
       // Preço do momento da venda. Se a peça mudar de preço depois, a nota
       // tem que sair com o que o cliente realmente pagou.
-      preco_centavos: produto.preco,
+      preco_centavos: preco,
       ncm: LOJA.fiscal.ncmPadrao,
     });
   }
@@ -297,7 +329,7 @@ export async function POST(request: Request) {
   let servicoFrete: string | null = null;
   let prazoFrete: number | null = null;
 
-  if (subtotalCentavos < LOJA.freteGratisAcima) {
+  if (brutoCentavos < LOJA.freteGratisAcima) {
     const cepEntrega = soDigitos(corpo?.frete?.cep ?? "");
     const servicoId = Number(corpo?.frete?.servicoId);
 
@@ -365,7 +397,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const referencia = `AAS-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+  const referencia = `AAS-${cupom ? cupom + "-" : ""}${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
   // Usa a origem real da requisição para os retornos. Em localhost a Asaas
   // rejeita as URLs de callback ("campo successUrl é inválido"), então
@@ -375,6 +407,31 @@ export async function POST(request: Request) {
   const origem = /localhost|127\.0\.0\.1/.test(origemReq)
     ? LOJA.url
     : origemReq;
+
+  const pedido = {
+    reserva: Boolean(cupom), referencia, subtotalCentavos, freteCentavos,
+    cliente: { nome, email, telefone, cpfCnpj },
+    frete: { servico: servicoFrete, prazoDias: prazoFrete },
+    itens: itensGravados,
+  };
+  if (cupom) {
+    try {
+      const motivo = await impedimento(cpfCnpj);
+      if (motivo) return NextResponse.json({ erro: motivo }, { status: 409 });
+      await registrarPedido(pedido);
+      // Duas requisições podem ter passado juntas pela primeira consulta.
+      // Após o insert confirmado, a última sempre enxerga a outra reserva.
+      const conflito = await impedimento(cpfCnpj, referencia);
+      if (conflito) {
+        await liberar(referencia);
+        return NextResponse.json({ erro: conflito }, { status: 409 });
+      }
+    } catch (erro) {
+      console.error("[checkout] erro ao reservar cupom", erro);
+      await liberar(referencia);
+      return indisponivel();
+    }
+  }
 
   try {
     const checkout = await criarCheckout({
@@ -392,18 +449,8 @@ export async function POST(request: Request) {
 
     const totalCentavos = subtotalCentavos + freteCentavos;
 
-    // Depois de criar na Asaas: só registramos pedido que o cliente de fato
-    // conseguiu abrir. Os dois gravam em paralelo porque nenhum depende do
-    // outro, e nenhum dos dois derruba a venda se falhar.
     await Promise.all([
-      registrarPedido({
-        referencia,
-        subtotalCentavos,
-        freteCentavos,
-        cliente: { nome, email, telefone, cpfCnpj },
-        frete: { servico: servicoFrete, prazoDias: prazoFrete },
-        itens: itensGravados,
-      }),
+      cupom ? undefined : registrarPedido(pedido),
       registrarOrigem(referencia, totalCentavos, limparOrigem(corpo.origem)),
     ]);
 
@@ -416,6 +463,7 @@ export async function POST(request: Request) {
       frete: freteCentavos / 100,
     });
   } catch (erro) {
+    if (cupom) await liberar(referencia);
     console.error("[checkout] falha ao criar na Asaas:", erro);
     return NextResponse.json(
       {
