@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { type Produto } from "@/data/produtos";
+import { slugAtual } from "@/data/redirecionamentos";
 import { LOJA } from "@/data/loja";
 
 /**
@@ -174,15 +175,24 @@ export function CarrinhoProvider({
         if (Array.isArray(lido)) {
           // Descarta itens de produtos que saíram do catálogo desde a
           // última visita, senão o carrinho quebra ao cruzar com PRODUTOS.
-          itens = lido.filter(
+          const validos = lido.filter(
             (i): i is ItemCarrinho =>
               !!i &&
               typeof i.slug === "string" &&
               typeof i.acabamento === "string" &&
               Number.isFinite(i.quantidade) &&
               i.quantidade > 0 &&
-              catalogo.some((p) => p.slug === i.slug),
+              catalogo.some((p) => p.slug === slugAtual(i.slug)),
           );
+          for (const item of validos) {
+            const slug = slugAtual(item.slug);
+            const opcoes = catalogo.find(p => p.slug === slug)!.acabamentos;
+            const acabamento = slug !== item.slug && !opcoes.includes(item.acabamento)
+              ? opcoes[0] ?? item.acabamento : item.acabamento;
+            const anterior = itens.find(i => mesmaLinha(i, slug, acabamento));
+            if (anterior) anterior.quantidade = Math.min(99, anterior.quantidade + item.quantidade);
+            else itens.push({ ...item, slug, acabamento });
+          }
         }
       }
     } catch {

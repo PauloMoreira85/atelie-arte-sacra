@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { FotoProduto as Image } from "@/components/FotoProduto";
 import { formatarPreco, linhaFicha, temPreco, type Produto } from "@/data/produtos";
 import { linkWhatsApp } from "@/data/loja";
 
@@ -39,7 +39,7 @@ export function CardProduto({
 }) {
   const aVenda = temPreco(produto.preco);
   const ficha = linhaFicha(produto);
-  const estudio = produto.imagens[0]?.startsWith("/vitrine/");
+  const estudio = produto.imagens[0]?.startsWith("/vitrine/") || produto.imagens[0]?.endsWith("#peca");
 
   return (
     <article className="cartao-peca group relative flex h-full min-w-0 flex-col">

@@ -22,6 +22,7 @@ export type FichaCatalogo = {
   pesoTexto: string | null;
   cores: string[];
   observacoes: string;
+  recorte?: boolean;
   fotoEstudio?: string;
   imagens: string[];
 };
@@ -410,6 +411,7 @@ export const FICHAS_CATALOGO: FichaCatalogo[] = [
     "numero": 22,
     "nome": "Crucifixo de Parede",
     "slug": "crucifixo-parede",
+    "recorte": true,
     "novo": false,
     "categoria": "devocionais",
     "alturaCm": 25,
@@ -427,6 +429,7 @@ export const FICHAS_CATALOGO: FichaCatalogo[] = [
     "numero": 23,
     "nome": "Menino Jesus na Cruz",
     "slug": "menino-jesus-cruz",
+    "recorte": true,
     "novo": false,
     "categoria": "devocionais",
     "alturaCm": 22,
@@ -626,6 +629,7 @@ export const FICHAS_CATALOGO: FichaCatalogo[] = [
     "numero": null,
     "nome": "Imaculado Coração de Maria",
     "slug": "imaculado-coracao-maria",
+    "recorte": true,
     "novo": false,
     "categoria": "devocionais",
     "alturaCm": 20,
@@ -643,6 +647,7 @@ export const FICHAS_CATALOGO: FichaCatalogo[] = [
     "numero": null,
     "nome": "Busto Sagrado Coração de Jesus",
     "slug": "busto-sagrado-coracao-jesus",
+    "recorte": true,
     "novo": false,
     "categoria": "bustos",
     "alturaCm": 18,

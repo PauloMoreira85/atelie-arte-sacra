@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { FotoProduto as Image } from "@/components/FotoProduto";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCarrinho } from "@/lib/carrinho";
@@ -43,7 +43,7 @@ export function CompraProduto({
     verItem(itemDoProduto(produto));
   }, [produto]);
 
-  const estudio = produto.imagens[imagemAtiva]?.startsWith("/vitrine/");
+  const estudio = produto.imagens[imagemAtiva]?.startsWith("/vitrine/") || produto.imagens[imagemAtiva]?.endsWith("#peca");
   const fundo = produto.fundoCard
     ? { backgroundColor: produto.fundoCard }
     : undefined;

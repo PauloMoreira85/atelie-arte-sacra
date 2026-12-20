@@ -1,7 +1,7 @@
 "use client";
 
 import { precoPrimeiraCompra } from "@/lib/desconto";
-import Image from "next/image";
+import { FotoProduto as Image } from "@/components/FotoProduto";
 import Link from "next/link";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";

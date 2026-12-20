@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: `${produto.nome} · ${LOJA.nome}`,
       description: produto.resumo,
       // Sem foto, omite a imagem em vez de gerar uma tag vazia.
-      ...(produto.imagens[0] ? { images: [{ url: produto.imagens[0] }] } : {}),
+      ...(produto.imagens[0] ? { images: [{ url: produto.imagens[0].split("#")[0] }] } : {}),
     },
   };
 }

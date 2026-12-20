@@ -6,12 +6,14 @@ import { CompraRapida } from "./CompraRapida";
 import { CardProduto, Coracao } from "@/components/CardProduto";
 import { temPreco, type Produto } from "@/data/produtos";
 
+import { slugAtual } from "@/data/redirecionamentos";
+
 const CHAVE = "atelie-favoritos-v1";
 
 function favoritosLocais(): string[] {
   try {
     const dados = JSON.parse(localStorage.getItem(CHAVE) || "[]");
-    return Array.isArray(dados) ? dados.filter(v => typeof v === "string") : [];
+    return Array.isArray(dados) ? Array.from(new Set(dados.filter(v => typeof v === "string").map(slugAtual))) : [];
   } catch {
     return [];
   }

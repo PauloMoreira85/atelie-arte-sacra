@@ -1,3 +1,4 @@
+import { slugAtual } from "./redirecionamentos";
 import type { Produto } from "@/data/produtos";
 import { FICHAS_CATALOGO, type FichaCatalogo } from "@/data/ficha-catalogo";
 
@@ -33,6 +34,9 @@ function textoDaFicha(ficha: FichaCatalogo): string[] {
 }
 
 function aplicar(base: Produto | undefined, ficha: FichaCatalogo): Produto {
+  const foto = ficha.recorte
+    ? ficha.imagens[0] + "#peca"
+    : ficha.fotoEstudio ?? (ficha.numero && ficha.numero <= 32 ? `/vitrine/${ficha.slug}.webp` : null);
   return {
     slug: ficha.slug,
     nome: ficha.nome,
@@ -55,10 +59,7 @@ function aplicar(base: Produto | undefined, ficha: FichaCatalogo): Produto {
       : base?.acabamentos?.length
         ? base.acabamentos
         : [],
-    // As 32 peças numeradas têm foto de estúdio e ficha técnica.
-    imagens: ficha.numero != null && ficha.numero <= 32
-      ? [ficha.fotoEstudio ?? `/vitrine/${ficha.slug}.webp`, ...ficha.imagens]
-      : ficha.imagens,
+    imagens: foto ? [foto, ...ficha.imagens] : ficha.imagens,
     ...(base?.destaque ? { destaque: true } : {}),
     ...(base?.fundoCard ? { fundoCard: base.fundoCard } : {}),
     prazoProducao: base?.prazoProducao ?? 7,
@@ -79,10 +80,9 @@ export function mesclarFichas(base: Produto[]): Produto[] {
     usados.add(ficha.slug);
   }
 
-  // Peças do site que ainda não têm ficha (Busto Cristo Coroado e Jesus na
-  // Cruz) ficam com foto e texto de origem.
+  // Mantém os cadastros antigos no banco sem repetir as peças na vitrine.
   for (const produto of base) {
-    if (!usados.has(produto.slug)) saida.push(produto);
+    if (!usados.has(slugAtual(produto.slug))) saida.push(produto);
   }
 
   return saida;
